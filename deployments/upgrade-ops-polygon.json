@@ -21,7 +21,9 @@
       "opId": "0x33de692964be15e0d035a3ca343a8ed56fb0a70070127191c9042fb08361bc05",
       "txHash": "0xe17fd960f242e00367c9c094aafc27419d21cf1336af982e545826e4b9740b2a",
       "eta": "2026-11-30T19:46:29.000Z",
-      "blockNumber": 98068874
+      "blockNumber": 98068874,
+      "executedTxHash": "0xf1b90ee2c8706e2c10ed980604b1b0ab263afd507a104c80065bc0bd5e6bb03d",
+      "executedBlock": 98338423
     }
   },
   "implementation": "0x9bD751F4C368C449354236D1D963FE656A822980",
