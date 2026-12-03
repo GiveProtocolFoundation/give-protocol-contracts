@@ -60,6 +60,14 @@
     "@openzeppelin/contracts-upgradeable": "5.4.0"
   },
   "overrides": {
-    "serialize-javascript": "^7.1.4"
+    "serialize-javascript": "^7.1.4",
+    "ethers": {
+      "ws": "8.23.1"
+    },
+    "@ethersproject/providers": {
+      "ws": "8.23.1"
+    },
+    "cross-spawn": "7.1.2",
+    "cookie": "0.7.2"
   }
 }
