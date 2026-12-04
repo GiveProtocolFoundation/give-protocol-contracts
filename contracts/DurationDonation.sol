@@ -225,6 +225,7 @@ contract DurationDonation is Initializable, OwnableUpgradeable, ReentrancyGuardU
         if (amount > cfg.perTxCap) {
             revert ExceedsPerTxCap(token, amount, cfg.perTxCap);
         }
+        // slither-disable-next-line timestamp
         if (block.timestamp >= cfg.dailyWindowStart + CAP_WINDOW) {
             cfg.dailyWindowStart = block.timestamp;
             cfg.dailyVolume = 0;
@@ -349,6 +350,7 @@ contract DurationDonation is Initializable, OwnableUpgradeable, ReentrancyGuardU
         address charity,
         uint256 platformTip
     ) external payable nonReentrant whenNotPaused {
+        require(charity != address(0), "Invalid charity address");
         _requireActiveCharity(charity);
 
         // Gross charity amount is msg.value minus optional tip
