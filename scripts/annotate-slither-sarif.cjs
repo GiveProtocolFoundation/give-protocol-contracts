@@ -50,21 +50,22 @@ function main() {
 
   if (!fs.existsSync(file)) {
     console.error(`[annotate-slither-sarif] ${file} not found; nothing to annotate.`);
-    process.exit(0);
+    return;
   }
 
   const sarif = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const runs = Array.isArray(sarif.runs) ? sarif.runs : [];
 
-  const runs = sarif && Array.isArray(sarif.runs) ? sarif.runs : [];
   if (runs.length === 0) {
     console.error('[annotate-slither-sarif] No SARIF runs found; leaving file unchanged.');
-    process.exit(0);
+    return;
   }
 
   const summary = { error: 0, warning: 0, note: 0, security: 0 };
 
   for (const run of runs) {
-    const rules = (run.tool && run.tool.driver && run.tool.driver.rules) || [];
+    const driver = run.tool && run.tool.driver;
+    const rules = (driver && driver.rules) || [];
 
     // Map rule id -> impact, and annotate each rule.
     const ruleImpact = new Map();
@@ -72,17 +73,17 @@ function main() {
       const impact = impactFromRuleId(rule.id);
       ruleImpact.set(rule.id, impact);
 
-      const props = rule.properties || (rule.properties = {});
+      const precision =
+        (rule.properties && rule.properties.precision) || 'unknown';
+      const properties = { precision };
 
       if (Object.prototype.hasOwnProperty.call(SECURITY_SEVERITY, impact)) {
-        props.tags = ['security'];
-        props['security-severity'] = SECURITY_SEVERITY[impact];
+        properties.tags = ['security'];
+        properties['security-severity'] = SECURITY_SEVERITY[impact];
         summary.security += 1;
-      } else {
-        // Informational / Optimization: not a security finding.
-        delete props.tags;
-        delete props['security-severity'];
       }
+
+      rule.properties = properties;
     }
 
     // Set each result's level from its rule's impact.
