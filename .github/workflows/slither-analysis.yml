@@ -65,6 +65,10 @@ jobs:
           if [ -f slither-results.sarif ]; then
             echo "SARIF file generated successfully"
             echo "File size: $(wc -c < slither-results.sarif) bytes"
+
+            echo "Annotating SARIF with security severity..."
+            node scripts/annotate-slither-sarif.cjs slither-results.sarif
+
             echo "sarif_exists=true" >> $GITHUB_OUTPUT
           else
             echo "SARIF file not generated"
