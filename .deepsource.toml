@@ -1,5 +1,10 @@
 version = 1
 
+# Operational/CI scripts (deploy, upgrade, SARIF post-processing) are build
+# tooling, not application code, and should not be gated by coverage or style
+# metrics.
+exclude_patterns = ["scripts/**"]
+
 [[analyzers]]
 name = "javascript"
 enabled = true
