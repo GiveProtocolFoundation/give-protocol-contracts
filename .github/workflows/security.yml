@@ -70,6 +70,11 @@ jobs:
         if: always()
         run: npm audit --json > npm-audit-report.json || true
 
+      - name: Summarize audit results
+        if: always()
+        run: |
+          node -e "const fs=require('fs');let r={};try{r=JSON.parse(fs.readFileSync('npm-audit-report.json','utf8'))}catch(e){}const v=(r.metadata&&r.metadata.vulnerabilities)||{};const l='low: '+(v.low||0)+', moderate: '+(v.moderate||0)+', high: '+(v.high||0)+', critical: '+(v.critical||0)+', total: '+(v.total||0);fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'### npm audit\n\n'+l+'\n');console.log('npm audit: '+l)" || true
+
       - name: Upload audit report
         if: always()
         uses: actions/upload-artifact@v4
