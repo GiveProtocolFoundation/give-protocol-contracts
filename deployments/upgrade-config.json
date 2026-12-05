@@ -7,6 +7,11 @@
     "perTokenSemantics": "Caps are per-token: the rolling 24h bucket is separate per token address, so the aggregate daily ceiling on a chain is (number of enabled tokens) x USD 2,500. Currently: Base/Ethereum/Polygon/Avalanche 2 tokens = USD 5,000/day; Arbitrum 3 tokens = USD 7,500/day."
   },
   "charities": ["0x8f54BFD8a1A6A1faF41EC4C43785F79A4F27FDd2"],
+  "platformFee": {
+    "targetBps": 50,
+    "expectedCurrentBps": 100,
+    "_basis": "GIV-1061. Decided 50 bps (0.5%) by rblanco 2026-12-05; orientation-os dec_0mw1jr9sb5ar650jkt4qrgn2m resolved to fee_50_bps. Live proxies read 100 bps (V1 initialize value, preserved through the V2 upgrade). Applied by the fee-* commands as a 72h timelocked updatePlatformFeeRate(targetBps)."
+  },
   "chains": {
     "base": {
       "name": "Base",

@@ -194,6 +194,41 @@ entry in `hardhat.config.cjs` before the fork boots. The deterministic
 `StorageMigration.test.js` does not depend on forking and is the authoritative
 check.
 
+## Platform fee op (GIV-1061)
+
+`platformFeeRate()` reads 100 bps on all five proxies: the V1 `initialize()` value,
+preserved by the V2 upgrade (slot 5). The decided fee is **50 bps** (orientation-os
+`dec_0mw1jr9sb5ar650jkt4qrgn2m` -> `fee_50_bps`, rblanco 2026-12-05). The change is
+one standalone timelocked call per chain, `updatePlatformFeeRate(50)` on the proxy
+(`onlyOwner` = timelock, capped by `MAX_FEE_RATE = 500`, emits
+`PlatformFeeRateUpdated(100, 50)`). It has no predecessor; its salt encodes chain and
+target (`give-protocol-set-platform-fee-<chain>-50bps`). Target and expected-current
+values live in `platformFee` in `deployments/upgrade-config.json`.
+
+```bash
+node scripts/live-upgrade.cjs fee-preflight all   # read-only: owner, minDelay, roles, fee, key -> proposer, eth_call, ETA, gas
+node scripts/live-upgrade.cjs fee-plan all        # calldata + op id, no signing
+node scripts/live-upgrade.cjs fee-schedule base   # signer = recorded proposer only; refuses if fee != expectedCurrentBps
+# … wait 72h …
+node scripts/live-upgrade.cjs fee-execute base    # signer = recorded executor only
+node scripts/live-upgrade.cjs fee-verify all      # read-only: platformFeeRate() == 50 and op done
+```
+
+If a schedule or execute tx fails or times out, the script reports `isOperation(opId)`;
+reconcile on-chain before any retry. To abort before execution, the proposer (holder of
+CANCELLER_ROLE) calls `cancel(opId)` on the timelock.
+
+Fork rehearsal against the live post-upgrade state (real V2 implementation, no redeploy),
+proven on all five chains on 2026-12-05:
+
+```bash
+HARDHAT_FORK_URL=https://<rpc> REHEARSE_CHAIN=polygon REHEARSE_OP=set-platform-fee \
+  npx hardhat run scripts/rehearse-upgrade-fork.cjs
+```
+
+The fee rehearsal mines one local block before reading, which avoids EDR's "No known
+hardfork" error on Base/Polygon/Arbitrum/Avalanche forks.
+
 ## Ops records
 
 Each mutating command writes `deployments/upgrade-ops-<chain>.json`
