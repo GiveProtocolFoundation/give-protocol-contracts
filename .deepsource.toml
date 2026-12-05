@@ -1,9 +1,12 @@
 version = 1
 
-# Operational/CI scripts (deploy, upgrade, SARIF post-processing) are build
-# tooling, not application code, and should not be gated by coverage or style
-# metrics.
-exclude_patterns = ["scripts/**"]
+# Operational/CI scripts (deploy, upgrade, SARIF post-processing) and the
+# supplementary fast-check property harness (props/) are build/test tooling,
+# not application code, and should not be gated by coverage or style metrics.
+# The props/ reference-model functions intentionally mirror the contract's
+# branch structure one-to-one, so their cyclomatic complexity is inherent and
+# not a maintainability signal.
+exclude_patterns = ["scripts/**", "props/**"]
 
 [[analyzers]]
 name = "javascript"
