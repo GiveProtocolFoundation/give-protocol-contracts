@@ -63,3 +63,12 @@ Scripts in `/scripts/`:
 2. Run `npm test` before committing
 3. Run `npm run lint:sol` to check Solidity style
 4. Keep commits focused on single logical changes
+
+
+## Requirement IDs (MVP traceability)
+
+Give Protocol work is tracked against the MVP Specification using stable requirement IDs such as `MVP-DON-04` or `MVP-SEC-01`. When your change relates to a requirement:
+
+- Put the ID in the commit subject and the PR title, e.g. `fix(webapp): keep causeId through forwarding [MVP-DON-04]`.
+- If a change relates to no requirement (dependency bumps, refactors, tooling), write `[no-MVP]` instead.
+- Say in the PR body which acceptance criterion the change addresses, and do not claim a requirement is done until its acceptance test has run and passed.
