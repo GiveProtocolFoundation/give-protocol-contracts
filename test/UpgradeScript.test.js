@@ -142,10 +142,10 @@ describe("live-upgrade.cjs set-platform-fee op (GIV-1061)", () => {
 
   it("gives a distinct op id per chain and per target fee", () => {
     const proxy = ethers.Wallet.createRandom().address;
-    const a = buildSetFeeOp({ chain: "polygon", proxy, feeBps: 50 });
-    const b = buildSetFeeOp({ chain: "ethereum", proxy, feeBps: 50 });
-    const c = buildSetFeeOp({ chain: "polygon", proxy, feeBps: 60 });
-    expect(new Set([a.id, b.id, c.id]).size).to.equal(3);
+    const polygon50 = buildSetFeeOp({ chain: "polygon", proxy, feeBps: 50 });
+    const ethereum50 = buildSetFeeOp({ chain: "ethereum", proxy, feeBps: 50 });
+    const polygon60 = buildSetFeeOp({ chain: "polygon", proxy, feeBps: 60 });
+    expect(new Set([polygon50.id, ethereum50.id, polygon60.id]).size).to.equal(3);
   });
 
   it("rejects fees outside 0..MAX_FEE_RATE (500 bps)", () => {
@@ -158,9 +158,9 @@ describe("live-upgrade.cjs set-platform-fee op (GIV-1061)", () => {
 
   it("reads target and expected-current from config, and the repo config targets 50 from 100", () => {
     expect(() => feeConfig({})).to.throw(/platformFee/);
-    const f = feeConfig(upgradeConfig);
-    expect(f.target).to.equal(50n);
-    expect(f.expectedCurrent).to.equal(100n);
+    const fee = feeConfig(upgradeConfig);
+    expect(fee.target).to.equal(50n);
+    expect(fee.expectedCurrent).to.equal(100n);
   });
 
   it("end to end: a timelock-owned proxy at 100 bps moves to 50 bps only after 72h", async () => {
