@@ -1,0 +1,67 @@
+# GIV-1045 · Foundry config for the V2 invariant/fuzz campaign.
+#
+# Hardhat remains the project's build and unit-test tool (`npm test` = hardhat test test/*.js and
+# never loads anything below). Foundry compiles the same contracts/ with the same compiler
+# settings (solc 0.8.22, optimizer 200 runs, evm paris) and reuses node_modules for OpenZeppelin.
+# forge-std is NOT used (see test-foundry/base/Base.sol).
+#
+#   npm run test:fuzz                          # short local campaign (default profile)
+#   FOUNDRY_PROFILE=findings npm run test:fuzz:findings   # open findings, EXPECTED to fail
+#   FOUNDRY_PROFILE=campaign forge test ...    # long campaign, run in CI (v2-fuzz-campaign.yml)
+
+[profile.default]
+src = "contracts"
+test = "test-foundry"
+out = "out-foundry"
+cache_path = "cache-foundry"
+libs = ["node_modules"]
+remappings = [
+  "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+  "@openzeppelin/contracts-upgradeable/=node_modules/@openzeppelin/contracts-upgradeable/",
+]
+solc_version = "0.8.22"
+optimizer = true
+optimizer_runs = 200
+evm_version = "paris"
+no_match_path = "test-foundry/findings/*"
+test_failures_file = "cache-foundry/test-failures"
+
+[profile.default.fuzz]
+runs = 256
+seed = "0x4749562d31303435" # "GIV-1045"
+
+[profile.default.invariant]
+runs = 32
+depth = 64
+fail_on_revert = false
+shrink_run_limit = 5000
+show_metrics = true
+failure_persist_dir = "cache-foundry/invariant"
+
+# Long campaign (CI only, workflow_dispatch). Seed is overridden per matrix job with --fuzz-seed.
+[profile.campaign]
+no_match_path = "test-foundry/findings/*"
+
+[profile.campaign.fuzz]
+runs = 20000
+
+[profile.campaign.invariant]
+runs = 5000
+depth = 256
+fail_on_revert = false
+shrink_run_limit = 20000
+show_metrics = true
+
+# Open findings (F1/F2): tests that assert the strict sliding-window cap and currently FAIL.
+[profile.findings]
+no_match_path = "none/*"
+match_path = "test-foundry/findings/*"
+
+[profile.findings.invariant]
+runs = 64
+depth = 64
+fail_on_revert = false
+failure_persist_dir = "cache-foundry/invariant-findings"
+
+[lint]
+lint_on_build = false

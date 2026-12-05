@@ -30,3 +30,9 @@ Thumbs.db
 # Generated files
 gas-report.txt
 tsconfig.json
+
+# GIV-1045 fuzz/property harness build output
+cache-props
+artifacts-props
+out-foundry
+cache-foundry
