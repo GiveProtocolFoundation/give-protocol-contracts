@@ -56,8 +56,8 @@ function decodeRevert(data) {
     try {
       const e = iface.parseError(data);
       if (e) return `${e.name}(${e.args.map((a) => a.toString()).join(",")})`;
-    } catch (_) {
-      /* try next */
+    } catch {
+      // selector not in this interface; try the next one
     }
   }
   return `raw:${data}`;

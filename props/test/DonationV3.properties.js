@@ -32,7 +32,7 @@ const { ethers, network, DAY, BPS, MAX_U256, ZERO32, env } = H;
 const MAX_FEE_RATE = 500n;
 
 function fail(label, msg, ctx) {
-  const e = new Error(`[${label}] ${msg}${ctx ? " :: " + JSON.stringify(ctx, (_, v) => (typeof v === "bigint" ? v.toString() : v)) : ""}`);
+  const e = new Error(`[${label}] ${msg}${ctx ? " :: " + JSON.stringify(ctx, (_key, v) => (typeof v === "bigint" ? v.toString() : v)) : ""}`);
   e.propertyLabel = label;
   throw e;
 }
@@ -239,7 +239,9 @@ function findDonationEvent(receipt) {
     try {
       const p = fx.donation.interface.parseLog(log);
       if (p && p.name === "DonationProcessed") return p.args;
-    } catch (_) {}
+    } catch {
+      // not a DonationV3 log (token Transfer/Approval events share the receipt)
+    }
   }
   return null;
 }
@@ -393,7 +395,7 @@ async function stepNative(a, idx) {
 
   let pred;
   let caps;
-  let charityAmount = value - (tip > value ? 0n : tip);
+  const charityAmount = value - (tip > value ? 0n : tip);
   if (m.paused) pred = H.err("EnforcedPause()");
   if (!pred) {
     const ce = H.predictCharity(m, charity);

@@ -44,7 +44,7 @@ describe("GIV-1045 · CharityRegistry property campaign", function () {
           const caller = s[a.caller];
           const isOwner = a.caller === 0;
           const addr = pool[a.i];
-          let pred, res, expectEvents = 0, apply = () => {};
+          let pred, res, expectEvents, apply;
           if (!isOwner) pred = `OwnableUnauthorizedAccount(${caller.address})`;
           if (a.op === "register") {
             if (!pred && addr === ethers.ZeroAddress) pred = "Error(Invalid charity address)";
