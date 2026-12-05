@@ -24,6 +24,14 @@
       "blockNumber": 101570606,
       "executedTxHash": "0x135b43ab56a2e74dc0cb5055d85c384c0cbd5d1a6e3fa6f140f4cb1cf69496b8",
       "executedBlock": 101987451
+    },
+    "set-platform-fee": {
+      "opId": "0xc15ccff00ba7bcd9521fc443db5a0a2478798b5f9d3b2322d2a55af877702ef3",
+      "targetBps": 50,
+      "fromBps": 100,
+      "txHash": "0xffdfc036138a30c31f2c9e69aca8a9d92556b1a91310d2f190c35d555300760f",
+      "eta": "2026-12-08T15:31:07.000Z",
+      "blockNumber": 102301386
     }
   },
   "implementation": "0xE8c8097310B174Ff2cA2D821975A650C59321804",
