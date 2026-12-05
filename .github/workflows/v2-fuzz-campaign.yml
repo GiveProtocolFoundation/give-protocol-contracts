@@ -1,0 +1,163 @@
+name: V2 Fuzz Campaign (GIV-1045)
+
+# Long Foundry invariant/fuzz campaign against the frozen V2 contracts (DonationV3,
+# CharityRegistry, 72h TimelockController as owner). Manual only: it is NOT triggered by pushes or
+# pull requests and is not a required check. Results, seeds and tool versions are uploaded as
+# artifacts; cite the run URL in docs/audit-prep/V2_FUZZ_REPORT.md (ac-2).
+
+on:
+  workflow_dispatch:
+    inputs:
+      seeds:
+        description: "Comma-separated fuzz seeds (one parallel job per seed)"
+        required: true
+        default: "0x4749562d31303435,0x1,0x2a,0xdecafbad"
+      invariant_runs:
+        description: "Invariant runs per invariant contract"
+        required: true
+        default: "5000"
+      invariant_depth:
+        description: "Calls per invariant run (depth)"
+        required: true
+        default: "256"
+      fuzz_runs:
+        description: "Runs per stateless fuzz test"
+        required: true
+        default: "20000"
+
+permissions:
+  contents: read
+
+env:
+  FOUNDRY_VERSION: v1.10.1
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      seeds: ${{ steps.p.outputs.seeds }}
+    steps:
+      - id: p
+        env:
+          SEEDS: ${{ inputs.seeds }}
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os, re
+          seeds = [s.strip() for s in os.environ["SEEDS"].split(",") if s.strip()]
+          assert seeds and all(re.fullmatch(r"(0x[0-9a-fA-F]+|[0-9]+)", s) for s in seeds), "seeds must be hex or decimal"
+          print("seeds=" + json.dumps(seeds))
+          EOF
+
+  campaign:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: ${{ fromJSON(needs.plan.outputs.seeds) }}
+    env:
+      FOUNDRY_PROFILE: campaign
+      FOUNDRY_INVARIANT_RUNS: ${{ inputs.invariant_runs }}
+      FOUNDRY_INVARIANT_DEPTH: ${{ inputs.invariant_depth }}
+      FOUNDRY_FUZZ_RUNS: ${{ inputs.fuzz_runs }}
+      SEED: ${{ matrix.seed }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies (OpenZeppelin via node_modules)
+        run: npm ci
+
+      - name: Install Foundry (pinned)
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+
+      - name: Record tool versions and parameters
+        run: |
+          mkdir -p campaign-out
+          forge --version | tee campaign-out/forge-version.txt
+          python3 - <<'EOF' > campaign-out/run-metadata.json
+          import json, os
+          print(json.dumps({
+            "task": "GIV-1045",
+            "run_url": f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+            "commit": os.environ["GITHUB_SHA"],
+            "seed": os.environ["SEED"],
+            "profile": os.environ["FOUNDRY_PROFILE"],
+            "invariant_runs": int(os.environ["FOUNDRY_INVARIANT_RUNS"]),
+            "invariant_depth": int(os.environ["FOUNDRY_INVARIANT_DEPTH"]),
+            "fuzz_runs": int(os.environ["FOUNDRY_FUZZ_RUNS"]),
+            "forge_version": open("campaign-out/forge-version.txt").read().splitlines()[0],
+          }, indent=1))
+          EOF
+          cat campaign-out/run-metadata.json
+          cp foundry.toml campaign-out/
+
+      - name: Run campaign (invariants + stateless fuzz)
+        id: run
+        run: |
+          set -o pipefail
+          forge test --fuzz-seed "$SEED" -vv 2>&1 | tee campaign-out/campaign.log
+        continue-on-error: true
+
+      - name: Summarise
+        if: always()
+        run: |
+          {
+            echo "### GIV-1045 V2 campaign · seed \`$SEED\`"
+            echo
+            echo "- forge: $(head -1 campaign-out/forge-version.txt)"
+            echo "- invariant runs × depth: $FOUNDRY_INVARIANT_RUNS × $FOUNDRY_INVARIANT_DEPTH; fuzz runs: $FOUNDRY_FUZZ_RUNS"
+            echo "- outcome: ${{ steps.run.outcome }}"
+            echo
+            echo '```'
+            grep -E '^\[(PASS|FAIL)|invariants \(runs|Suite result|tests passed' campaign-out/campaign.log || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-fuzz-campaign-seed-${{ matrix.seed }}
+          path: campaign-out/
+          retention-days: 90
+
+      - name: Fail job if the campaign failed
+        if: steps.run.outcome != 'success'
+        run: exit 1
+
+  # Open findings F1/F2 (strict sliding-window cap). These tests are EXPECTED to fail until a
+  # decision is made; the job records the counterexample and does not fail the workflow.
+  findings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      FOUNDRY_PROFILE: findings
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+      - name: Run open-findings suite (expected to fail)
+        run: |
+          mkdir -p findings-out
+          forge --version | tee findings-out/forge-version.txt
+          forge test -vv 2>&1 | tee findings-out/findings.log || echo "findings suite failed as expected" | tee -a findings-out/findings.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-fuzz-open-findings
+          path: findings-out/
+          retention-days: 90
