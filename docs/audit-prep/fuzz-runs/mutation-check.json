@@ -1,0 +1,345 @@
+{
+ "tool": "forge Version: 1.10.1",
+ "invariantRuns": 32,
+ "invariantDepth": 64,
+ "fuzzRuns": 256,
+ "seed": "0x4749562d31303435",
+ "scratch": "tempdir outside repo (deleted)",
+ "results": [
+  {
+   "id": "M1",
+   "description": "wrong fee math: ERC20 fee divides by 1000 instead of BASIS_POINTS (10x fee)",
+   "file": "contracts/DonationV3.sol",
+   "suites": "DonationV3Invariants|DonationV3Adversarial|Governance",
+   "status": "KILLED",
+   "failedTests": [
+    "invariant_MODEL_exact_outcomes",
+    "invariant_P1_conservation_and_zero_residual",
+    "invariant_all_labels_clean",
+    "testFuzz_P8a_reentrantToken",
+    "testFuzz_P8c_feeOnTransfer_accepted_overstates",
+    "testFuzz_P8e_noReturnValue_accepted"
+   ],
+   "reasons": [
+    "P1: totalReceived drift",
+    "P8a: settlement; counterexample: calldata=0xebf17ebc00000000000000000000000000000000000000000000000000000000000000130000000000000000000000000000000000000000000000000000000000000002 args=[19, 2]",
+    "P8c: charity receipt; counterexample: calldata=0x0172462f00000000000000000000000000000000000000000000000000000000000000130000000000000000000000000000000000000000000000000000000000000000 args=[19, 0]",
+    "P8e: net; counterexample: calldata=0x8c52b12200000000000000000000000000000000000000000000000000000000000000130000000000000000000000000000000000000000000000000000000000000000 args=[19, 0]",
+    "[P1] charity did not receive netToCharity"
+   ],
+   "shrunkSequences": [
+    "40->2",
+    "1->1",
+    "1->1",
+    "40->2"
+   ],
+   "seconds": 5
+  },
+  {
+   "id": "M2",
+   "description": "per-tx cap check removed",
+   "file": "contracts/DonationV3.sol",
+   "suites": "DonationV3Invariants|DonationV3Adversarial|Governance",
+   "status": "KILLED",
+   "failedTests": [
+    "invariant_MODEL_exact_outcomes",
+    "invariant_P1_conservation_and_zero_residual",
+    "invariant_P4_caps_and_minimum",
+    "invariant_all_labels_clean"
+   ],
+   "reasons": [
+    "P1: totalReceived drift",
+    "P4: window state drift",
+    "[MODEL] revert data differs from model"
+   ],
+   "shrunkSequences": [
+    "63->1",
+    "46->1",
+    "46->1",
+    "63->1"
+   ],
+   "seconds": 4
+  },
+  {
+   "id": "M3",
+   "description": "deny-by-default removed: the enabled gate only (minDonation==0 defence left in place)",
+   "file": "contracts/DonationV3.sol",
+   "suites": "DonationV3Invariants|DonationV3Adversarial|Governance",
+   "status": "KILLED",
+   "failedTests": [
+    "invariant_MODEL_exact_outcomes",
+    "invariant_P1_conservation_and_zero_residual",
+    "invariant_P3_deny_by_default",
+    "invariant_P4_caps_and_minimum",
+    "invariant_all_labels_clean"
+   ],
+   "reasons": [
+    "P1: totalReceived drift",
+    "P4: window state drift",
+    "[MODEL] revert data differs from model"
+   ],
+   "shrunkSequences": [
+    "14->1",
+    "49->2",
+    "49->3",
+    "49->2"
+   ],
+   "seconds": 5
+  },
+  {
+   "id": "M3b",
+   "description": "deny-by-default removed: enabled gate AND the minDonation==0 defence",
+   "file": "contracts/DonationV3.sol",
+   "suites": "DonationV3Invariants|DonationV3Adversarial|Governance",
+   "status": "KILLED",
+   "failedTests": [
+    "invariant_MODEL_exact_outcomes",
+    "invariant_P1_conservation_and_zero_residual",
+    "invariant_P3_deny_by_default",
+    "invariant_P4_caps_and_minimum",
+    "invariant_all_labels_clean"
+   ],
+   "reasons": [
+    "P1: totalReceived drift",
+    "P4: window state drift",
+    "[MODEL] revert data differs from model",
+    "[P3] donation with disabled/unconfigured token succeeded"
+   ],
+   "shrunkSequences": [
+    "14->1",
+    "94->2",
+    "42->1",
+    "42->1"
+   ],
+   "seconds": 5
+  },
+  {
+   "id": "M4",
+   "description": "off-by-one in the 24h window reset (>= becomes >)",
+   "file": "contracts/DonationV3.sol",
+   "suites": "DonationV3Invariants|DonationV3Adversarial|Governance",
+   "status": "KILLED",
+   "failedTests": [
+    "invariant_MODEL_exact_outcomes",
+    "invariant_P1_conservation_and_zero_residual",
+    "invariant_P4_caps_and_minimum",
+    "invariant_all_labels_clean"
+   ],
+   "reasons": [
+    "P1: totalReceived drift",
+    "P4: window state drift",
+    "[MODEL] expected success but call reverted"
+   ],
+   "shrunkSequences": [
+    "33->4",
+    "74->6",
+    "202->4",
+    "33->4"
+   ],
+   "seconds": 5
+  },
+  {
+   "id": "M5",
+   "description": "minimum checked off-by-one (< becomes <=)",
+   "file": "contracts/DonationV3.sol",
+   "suites": "DonationV3Invariants|DonationV3Adversarial|Governance",
+   "status": "KILLED",
+   "failedTests": [
+    "invariant_MODEL_exact_outcomes",
+    "invariant_all_labels_clean",
+    "testFuzz_P8a_reentrantToken",
+    "testFuzz_P8b_reentrantNativeReceiver",
+    "testFuzz_P8c_feeOnTransfer_accepted_overstates",
+    "testFuzz_P8d_returnsFalse_reverts",
+    "testFuzz_P8e_noReturnValue_accepted"
+   ],
+   "reasons": [
+    "InvalidAmount(1, \"Donation amount too small\"); counterexample: calldata=0x0172462f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 args=[0, 0]",
+    "InvalidAmount(1, \"Donation amount too small\"); counterexample: calldata=0x2246f18f0000000000000000000000000000000000000000000000000000000000000000 args=[0]",
+    "InvalidAmount(1, \"Donation amount too small\"); counterexample: calldata=0x8c52b12200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 args=[0, 0]",
+    "InvalidAmount(1, \"Donation amount too small\"); counterexample: calldata=0xebf17ebc00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 args=[0, 0]",
+    "P8d: reason; counterexample: calldata=0x020706160000000000000000000000000000000000000000000000000000000000000000 args=[0]",
+    "[MODEL] expected success but call reverted"
+   ],
+   "shrunkSequences": [
+    "1->1",
+    "1->1",
+    "1->1",
+    "1->1"
+   ],
+   "seconds": 4
+  },
+  {
+   "id": "M6",
+   "description": "native path drops the tip from the treasury transfer (value stuck in contract)",
+   "file": "contracts/DonationV3.sol",
+   "suites": "DonationV3Invariants|DonationV3Adversarial|Governance",
+   "status": "KILLED",
+   "failedTests": [
+    "invariant_P1_conservation_and_zero_residual",
+    "invariant_all_labels_clean"
+   ],
+   "reasons": [
+    "P1: DonationV3 holds native",
+    "[P1] treasury did not receive mandatoryFee + platformTip"
+   ],
+   "shrunkSequences": [
+    "8->1",
+    "8->1",
+    "8->1",
+    "8->1"
+   ],
+   "seconds": 4
+  },
+  {
+   "id": "M7",
+   "description": "whenNotPaused removed from donateNative(address,uint256,bytes32)",
+   "file": "contracts/DonationV3.sol",
+   "suites": "DonationV3Invariants|DonationV3Adversarial|Governance",
+   "status": "KILLED",
+   "failedTests": [
+    "invariant_MODEL_exact_outcomes",
+    "invariant_P1_conservation_and_zero_residual",
+    "invariant_P4_caps_and_minimum",
+    "invariant_P6_pause_and_owner_only",
+    "invariant_all_labels_clean"
+   ],
+   "reasons": [
+    "P1: totalReceived drift",
+    "P4: window state drift",
+    "[MODEL] revert data differs from model"
+   ],
+   "shrunkSequences": [
+    "24->3",
+    "73->2",
+    "73->2",
+    "73->3"
+   ],
+   "seconds": 5
+  },
+  {
+   "id": "M8",
+   "description": "explicit-causeId processDonation drops causeId (emits bytes32(0))",
+   "file": "contracts/DonationV3.sol",
+   "suites": "DonationV3Invariants|DonationV3Adversarial|Governance",
+   "status": "KILLED",
+   "failedTests": [
+    "invariant_P7_causeId",
+    "invariant_all_labels_clean"
+   ],
+   "reasons": [
+    "[P7] DonationProcessed.causeId differs from input"
+   ],
+   "shrunkSequences": [
+    "1->1",
+    "1->1",
+    "1->1",
+    "1->1"
+   ],
+   "seconds": 5
+  },
+  {
+   "id": "M9",
+   "description": "active-charity check removed (deactivated charities can receive)",
+   "file": "contracts/DonationV3.sol",
+   "suites": "DonationV3Invariants|DonationV3Adversarial|Governance",
+   "status": "KILLED",
+   "failedTests": [
+    "invariant_MODEL_exact_outcomes",
+    "invariant_P1_conservation_and_zero_residual",
+    "invariant_P4_caps_and_minimum",
+    "invariant_P5_registered_active_charity_only",
+    "invariant_all_labels_clean"
+   ],
+   "reasons": [
+    "P1: totalReceived drift",
+    "P4: window state drift",
+    "[P5] donation to unregistered/inactive charity succeeded"
+   ],
+   "shrunkSequences": [
+    "19->4",
+    "19->2",
+    "19->2",
+    "19->2"
+   ],
+   "seconds": 4
+  },
+  {
+   "id": "M10",
+   "description": "onlyOwner removed from setTokenConfig",
+   "file": "contracts/DonationV3.sol",
+   "suites": "DonationV3Invariants|DonationV3Adversarial|Governance",
+   "status": "KILLED",
+   "failedTests": [
+    "invariant_MODEL_exact_outcomes",
+    "invariant_P3_deny_by_default",
+    "invariant_P4_caps_and_minimum",
+    "invariant_P6_pause_and_owner_only",
+    "invariant_all_labels_clean",
+    "testFuzz_P6_nonOwnerCannotConfigure",
+    "testFuzz_P8a_reentrantToken"
+   ],
+   "reasons": [
+    "P3: TU allowlist state drift",
+    "P4: token config drift",
+    "P6: non-owner call succeeded; counterexample: calldata=0x8c522ca2000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 args=[0x0000000000000000000000000000000000000000, 255, 0x0000000000000000000000000000000000000000, 0, 0, 0, false]",
+    "P8a: re-entry succeeded; counterexample: calldata=0xebf17ebc00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002 args=[0, 2]",
+    "[MODEL] setTokenConfig revert data differs"
+   ],
+   "shrunkSequences": [
+    "18->1",
+    "16->1",
+    "25->1",
+    "25->2"
+   ],
+   "seconds": 4
+  },
+  {
+   "id": "M11",
+   "description": "CharityRegistry.updateCharityStatus loses onlyOwner",
+   "file": "contracts/CharityRegistry.sol",
+   "suites": "CharityRegistryInvariants|Governance",
+   "status": "KILLED",
+   "failedTests": [
+    "invariant_R1_to_R5",
+    "testFuzz_P6_nonOwnerCannotConfigure"
+   ],
+   "reasons": [
+    "P6: unexpected revert reason; counterexample: calldata=0x8c522ca20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 args=[0x0000000000000000000000000000000000000000, 11, 0x0000000000000000000000000000000000000000, 0, 0, 0, false]",
+    "[R4/R5] updateCharityStatus"
+   ],
+   "shrunkSequences": [
+    "7->1",
+    "7->1"
+   ],
+   "seconds": 4
+  },
+  {
+   "id": "M12",
+   "description": "updatePlatformFeeRate upper bound removed",
+   "file": "contracts/DonationV3.sol",
+   "suites": "DonationV3Invariants|DonationV3Adversarial|Governance",
+   "status": "KILLED",
+   "failedTests": [
+    "invariant_MODEL_exact_outcomes",
+    "invariant_P1_conservation_and_zero_residual",
+    "invariant_P2_fee_rate",
+    "invariant_all_labels_clean",
+    "testFuzz_P2_feeOnlyViaTimelock"
+   ],
+   "reasons": [
+    "P1: totalReceived drift",
+    "P2: fee above MAX_FEE_RATE",
+    "[P2] updatePlatformFeeRate succeeded but model expected revert",
+    "fee above MAX_FEE_RATE applied; counterexample: calldata=0xfe9a7e6700000000000000000000000000000000000000000000000000000000000001f50000000000000000000000000000000000000000000000000000000000000000 args=[501, 0]"
+   ],
+   "shrunkSequences": [
+    "105->2",
+    "47->2",
+    "42->1",
+    "42->1"
+   ],
+   "seconds": 9
+  }
+ ]
+}
