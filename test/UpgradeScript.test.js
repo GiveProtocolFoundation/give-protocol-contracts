@@ -15,6 +15,7 @@ const {
   feeConfig,
 } = require("../scripts/live-upgrade.cjs");
 const { time } = require("@nomicfoundation/hardhat-network-helpers");
+const upgradeConfig = require("../deployments/upgrade-config.json");
 
 const DurationDonationArtifact = require("../artifacts/contracts/DurationDonation.sol/DurationDonation.json");
 const CharityRegistryArtifact = require("../artifacts/contracts/CharityRegistry.sol/CharityRegistry.json");
@@ -157,8 +158,7 @@ describe("live-upgrade.cjs set-platform-fee op (GIV-1061)", () => {
 
   it("reads target and expected-current from config, and the repo config targets 50 from 100", () => {
     expect(() => feeConfig({})).to.throw(/platformFee/);
-    const repoConfig = require("../deployments/upgrade-config.json");
-    const f = feeConfig(repoConfig);
+    const f = feeConfig(upgradeConfig);
     expect(f.target).to.equal(50n);
     expect(f.expectedCurrent).to.equal(100n);
   });

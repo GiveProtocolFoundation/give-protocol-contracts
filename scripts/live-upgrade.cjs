@@ -779,7 +779,7 @@ async function cmdFeePreflight(config, keys) {
     } else {
       const block = await provider.getBlock("latest");
       const eta = new Date((Number(block.timestamp) + Number(minDelay)) * 1000).toISOString();
-      let gas = "n/a";
+      let gas;
       try {
         const g = await provider.estimateGas({
           from: cfg.proposer, to: cfg.timelock,
