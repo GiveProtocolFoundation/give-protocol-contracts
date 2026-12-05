@@ -1,0 +1,63 @@
+
+Detector: calls-loop
+PortfolioFunds.claimMultipleTokens(bytes32,address[]) (contracts/PortfolioFunds.sol#303-341) has external calls inside a loop: (success,None) = msg.sender.call{value: amounts[i_scope_0]}() (contracts/PortfolioFunds.sol#326)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation/#calls-inside-a-loop
+
+Detector: timestamp
+CharityScheduledDistribution.executeDistributions(uint256[]) (contracts/CharityScheduledDistribution.sol#233-274) uses timestamp for comparisons
+	Dangerous comparisons:
+	- schedule.active && schedule.monthsRemaining > 0 && block.timestamp >= schedule.nextDistributionTimestamp (contracts/CharityScheduledDistribution.sol#239-241)
+CharityScheduledDistribution.cancelSchedule(uint256) (contracts/CharityScheduledDistribution.sol#280-297) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(schedule.donor == msg.sender,Not the donor) (contracts/CharityScheduledDistribution.sol#283)
+	- require(bool,string)(schedule.active,Schedule not active) (contracts/CharityScheduledDistribution.sol#284)
+CharityScheduledDistribution.getDonorSchedules(address) (contracts/CharityScheduledDistribution.sol#304-326) uses timestamp for comparisons
+	Dangerous comparisons:
+	- donationSchedules[i].donor == donor && donationSchedules[i].active (contracts/CharityScheduledDistribution.sol#309)
+	- donationSchedules[i_scope_0].donor == donor && donationSchedules[i_scope_0].active (contracts/CharityScheduledDistribution.sol#319)
+DurationDonation.initializeV2(address[],DurationDonation.TokenConfig[]) (contracts/DurationDonation.sol#137-151) uses timestamp for comparisons
+	Dangerous comparisons:
+	- assert(bool)(cfg.enabled == configs[i].enabled) (contracts/DurationDonation.sol#147)
+	- assert(bool)(cfg.perTxCap == configs[i].perTxCap) (contracts/DurationDonation.sol#148)
+	- assert(bool)(cfg.dailyCap == configs[i].dailyCap) (contracts/DurationDonation.sol#149)
+PortfolioFunds.createPortfolioFund(string,string,address[],string[]) (contracts/PortfolioFunds.sol#115-166) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(portfolioFunds[fundId].createdAt == 0,Fund ID already exists) (contracts/PortfolioFunds.sol#125)
+PortfolioFunds.donateToFund(bytes32,address,uint256) (contracts/PortfolioFunds.sol#171-202) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(fund.active,Fund not active) (contracts/PortfolioFunds.sol#177)
+PortfolioFunds.donateNativeToFund(bytes32) (contracts/PortfolioFunds.sol#207-231) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(fund.active,Fund not active) (contracts/PortfolioFunds.sol#210)
+PortfolioFunds.claimFunds(bytes32,address) (contracts/PortfolioFunds.sol#256-298) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(fund.active,Fund not active) (contracts/PortfolioFunds.sol#261)
+PortfolioFunds.updateDistributionRatios(bytes32,uint256[]) (contracts/PortfolioFunds.sol#346-367) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(fund.active,Fund not active) (contracts/PortfolioFunds.sol#353)
+	- require(bool,string)(newRatios.length == fund.charities.length,Invalid ratios length) (contracts/PortfolioFunds.sol#354)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+
+Detector: low-level-calls
+Low level call in DurationDonation.donateNative(address,uint256) (contracts/DurationDonation.sol#349-410):
+	- (charitySuccess,None) = charity.call{value: netToCharity}() (contracts/DurationDonation.sol#390)
+	- (treasurySuccess,None) = giveProtocolTreasury.call{value: totalToTreasury}() (contracts/DurationDonation.sol#395)
+Low level call in PortfolioFunds.donateNativeToFund(bytes32) (contracts/PortfolioFunds.sol#207-231):
+	- (success,None) = treasury.call{value: platformFee}() (contracts/PortfolioFunds.sol#225)
+Low level call in PortfolioFunds.claimFunds(bytes32,address) (contracts/PortfolioFunds.sol#256-298):
+	- (success,None) = msg.sender.call{value: claimableAmount}() (contracts/PortfolioFunds.sol#284)
+Low level call in PortfolioFunds.claimMultipleTokens(bytes32,address[]) (contracts/PortfolioFunds.sol#303-341):
+	- (success,None) = msg.sender.call{value: amounts[i_scope_0]}() (contracts/PortfolioFunds.sol#326)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+
+Detector: unindexed-event-address
+Event PortfolioFunds.TreasuryUpdated(address) (contracts/PortfolioFunds.sol#90) has address parameters but no indexed parameters
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unindexed-event-address-parameters
+
+Detector: unused-state
+CharityScheduledDistribution.__gap (contracts/CharityScheduledDistribution.sol#81) is never used in CharityScheduledDistribution (contracts/CharityScheduledDistribution.sol#35-370)
+DurationDonation.__gap (contracts/DurationDonation.sol#82) is never used in DurationDonation (contracts/DurationDonation.sol#37-546)
+PortfolioFunds.__gap (contracts/PortfolioFunds.sol#65) is never used in PortfolioFunds (contracts/PortfolioFunds.sol#29-478)
+VolunteerVerification.__gap (contracts/VolunteerVerification.sol#56) is never used in VolunteerVerification (contracts/VolunteerVerification.sol#23-257)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unused-state-variable
+. analyzed (46 contracts with 99 detectors), 19 result(s) found
