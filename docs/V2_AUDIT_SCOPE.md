@@ -98,3 +98,16 @@ auditor; each is either a false positive or an intentional design choice.
   - Deny-by-default token allowlist, Stage-1 per-tx cap (`500` units), rolling-24h daily cap (`2,500` units), per-token gross minimum (incl. a 6-decimal `100e6` == $100 settlement and below-minimum revert), window expiry reset, batch config updates, and pause/unpause controls.
 - **Deploy-config Tests:** `test/Stage1TokenConfig.test.js` verifies the Stage-1 resolver, the `MOCK` resolution, the "refuse to deploy unconfigured chain" guard, and the per-chain cap values used by `deploy-universal.cjs`.
 - **Registry Tests:** `test/CharityRegistry.test.js` verifies standalone registry deployment, registration, batch migration, status updates, and ownership transfer.
+- **Registry Separation Tests (`MVP-SEC-05`):** `test/MvpSec05RegistrySeparation.test.js` verifies multi-charity routing across two distinct `DonationV3` instances pointing at the same `CharityRegistry` with zero re-entry (ERC20 and native), sole admin-key write access gated through the 72h `TimelockController`, and simultaneous deactivation propagation across both donation instances.
+
+---
+
+## Registry Separation Confirmation & Testnet Proof (`MVP-SEC-05`)
+
+1. **Audit Scope Inclusion:** `contracts/CharityRegistry.sol` (113 lines, single `Ownable` inheritance, non-upgradeable, no external calls) is explicitly included in the frozen external audit scope in §2 alongside `contracts/DonationV3.sol` and `contracts/GiveTimelockController.sol`.
+2. **Governance Reconciliation ("Writable Only by the Admin Key" vs Timelock-Owned):** Consistent with the `MVP-SEC-04` / `MVP-CHR-07` governance decision, `CharityRegistry` is owned by the 72-hour `GiveTimelockController` (`259200s` delay), where the Option A hardware-wallet admin key is the sole `PROPOSER_ROLE`, `EXECUTOR_ROLE`, and `CANCELLER_ROLE` (and `TIMELOCK_ADMIN_ROLE` is self-administered by the timelock, `admin = address(0)`). No other key can write to `CharityRegistry`, and direct EOA calls (including from the admin key) revert with `OwnableUnauthorizedAccount` so every charity addition or wallet rotation passes through the un-waivable 72-hour hold.
+3. **Base Sepolia Testnet Proof (2026-12-06):** Reproducible via `scripts/prove-registry-separation-testnet.cjs` and recorded in `deployments/mvp-sec-05-baseSepolia-proof.json` (Base Sepolia, chainId `84532`, blocks `68331639–68331750`):
+   - `TimelockController (72h)`: `0xE8c8097310B174Ff2cA2D821975A650C59321804`
+   - `CharityRegistry`: `0xCF03310083b258e75D18753b2E7163533F1a1163` (3 charities registered once in batch tx `0x7fbe61324367962c47427d6ab0bd1cf8af4a009b87ebc5a882be3abf248f841c`; ownership transferred to 72h timelock in tx `0x3cb76a6c65b0069ad13658038c1af28a537f8c2f1d3b86a99e2be99242d23534`)
+   - `DonationV3` Instance #1: `0x7C46318928A223242a6569B074A3e5866A952649` (routed ERC20 donations to all 3 charities + native ETH donation)
+   - `DonationV3` Instance #2: `0x227A261007508563bC6dD4dC737563D381422f9e` (distinct deployment pointing at the same `CharityRegistry`; routed ERC20 donations to all 3 charities + native ETH donation with **0 registry writes/events** after lock at block `68331658`, exact 0.5% fee / 99.5% net conservation, and `CharityNotRegistered` revert on unregistered addresses).
