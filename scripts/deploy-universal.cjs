@@ -243,9 +243,13 @@ async function main() {
     );
   }
 
-  // Multi-sig address for timelock proposer/executor (defaults to deployer for testnets)
-  const multiSigAddress = process.env.MULTISIG_ADDRESS || deployer.address;
-  console.log(`Multi-sig: ${multiSigAddress}`);
+  // Admin key (MVP-SEC-04 Option A hardware wallet; or multisig post-MVP) for
+  // timelock proposer/executor/canceller and direct DonationV3 ownership
+  // (defaults to deployer for testnets).
+  const adminAddress =
+    process.env.ADMIN_ADDRESS || process.env.MULTISIG_ADDRESS || deployer.address;
+  const multiSigAddress = adminAddress;
+  console.log(`Admin / Multi-sig: ${adminAddress}`);
 
   const contracts = {};
   const timelocks = {};
@@ -287,11 +291,18 @@ async function main() {
   timelocks.recordKeeping24h = await timelock24h.getAddress();
   console.log(`[OK] TimelockController (24h): ${timelocks.recordKeeping24h}`);
 
-  // 4. Deploy CharityRegistry (non-upgradeable, owned by 72h timelock)
+  // 4. Deploy CharityRegistry (non-upgradeable, owned by 72h timelock per MVP-SEC-04 / MVP-CHR-07)
   console.log("\n[4/10] Deploying CharityRegistry (non-upgradeable)...");
   const CharityRegistry = await hre.ethers.getContractFactory("CharityRegistry");
   const charityRegistry = await CharityRegistry.deploy(timelocks.fundHolding72h);
   await charityRegistry.waitForDeployment();
+  const registryOwner = await charityRegistry.owner();
+  if (registryOwner !== timelocks.fundHolding72h) {
+    throw new Error(
+      `Post-deploy assertion failed: CharityRegistry owner is ${registryOwner}, expected 72h timelock ${timelocks.fundHolding72h}`,
+    );
+  }
+  console.log(`     [ASSERT] CharityRegistry.owner() == ${registryOwner} (72h timelock)`);
   contracts.CharityRegistry = { address: await charityRegistry.getAddress() };
   console.log(`[OK] CharityRegistry: ${contracts.CharityRegistry.address}`);
   console.log(`     Owner: ${timelocks.fundHolding72h} (72h timelock)`);
@@ -354,17 +365,25 @@ async function main() {
   );
   console.log(`     [OK] Ownership transferred to: ${timelocks.fundHolding72h}`);
 
-  // 5b. Deploy DonationV3 (non-upgradeable V2 donation contract, owned by 72h timelock)
+  // 5b. Deploy DonationV3 (non-upgradeable V2 donation contract, owned directly
+  // by the Option A hardware-wallet admin key per MVP-SEC-04 so pause()/unpause()
+  // execute immediately during an incident while CharityRegistry stays behind
+  // the 72h timelock).
   console.log("\n[5b/10] Deploying DonationV3 (non-upgradeable, wired to CharityRegistry)...");
   const DonationV3 = await hre.ethers.getContractFactory("DonationV3");
   const donationV3 = await DonationV3.deploy(
     treasuryAddress,
-    timelocks.fundHolding72h,
+    adminAddress,
     contracts.CharityRegistry.address,
     stage1.tokens,
     stage1.configs,
   );
   await donationV3.waitForDeployment();
+  const v3Owner = await donationV3.owner();
+  if (v3Owner !== adminAddress) {
+    throw new Error(`Post-deploy assertion failed: DonationV3 owner is ${v3Owner}, expected ${adminAddress}`);
+  }
+  console.log(`     [ASSERT] DonationV3.owner() == ${v3Owner} (Option A admin key)`);
   const v3Fee = await donationV3.platformFeeRate();
   if (v3Fee !== 50n) {
     throw new Error(`Post-deploy assertion failed: DonationV3 platformFeeRate is ${v3Fee}, expected 50`);
@@ -372,7 +391,7 @@ async function main() {
   console.log(`     [ASSERT] DonationV3.platformFeeRate() == ${v3Fee} (50 bps = 0.5%)`);
   contracts.DonationV3 = { address: await donationV3.getAddress() };
   console.log(`[OK] DonationV3: ${contracts.DonationV3.address}`);
-  console.log(`     Owner: ${timelocks.fundHolding72h} (72h timelock)`);
+  console.log(`     Owner: ${adminAddress} (Option A admin key — instant pause/unpause)`);
   console.log(`     Stage-1 allowlist: ${stage1.tokens.length} token(s)`);
   console.log(`     CharityRegistry: ${contracts.CharityRegistry.address}`);
 
@@ -516,6 +535,7 @@ async function main() {
     chainId: Number(chainId),
     deployer: deployer.address,
     treasury: treasuryAddress,
+    admin: adminAddress,
     multiSig: multiSigAddress,
     timestamp: new Date().toISOString(),
     contracts,
@@ -610,10 +630,10 @@ async function main() {
     // Verify DonationV3 (non-upgradeable)
     await verifyContract(contracts.DonationV3.address, [
       treasuryAddress,
-      timelocks.fundHolding72h,
+      adminAddress,
       contracts.CharityRegistry.address,
-      [],
-      [],
+      stage1.tokens,
+      stage1.configs,
     ]);
     // Verify implementation contracts
     await verifyContract(contracts.DurationDonation.implementation, []);

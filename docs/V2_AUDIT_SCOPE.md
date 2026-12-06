@@ -26,9 +26,9 @@ The V2 audit scope bundles four mandatory MVP requirements into a frozen, self-c
 
 | File | Role | Upgradeability | Governance Owner |
 |------|------|----------------|------------------|
-| `contracts/CharityRegistry.sol` | Canonical per-chain charity registration & active-status registry | **Non-upgradeable** (`Ownable`) | 72h `TimelockController` |
-| `contracts/DonationV3.sol` | Direct ERC20 & native donation processor with causeId, per-token caps/allowlist/minimum, and on-chain tax receipts | **Non-upgradeable** (`Ownable`, `ReentrancyGuard`, `Pausable`) | 72h `TimelockController` |
-| `contracts/GiveTimelockController.sol` | OpenZeppelin `TimelockController` artifact wrapper used for 72h fund-holding governance | **Non-upgradeable** | Self-governing (multisig proposer/executor) |
+| `contracts/CharityRegistry.sol` | Canonical per-chain charity registration & active-status registry | **Non-upgradeable** (`Ownable`) | 72h `TimelockController` (Option A hardware-wallet proposer/executor/canceller) |
+| `contracts/DonationV3.sol` | Direct ERC20 & native donation processor with causeId, per-token caps/allowlist/minimum, and on-chain tax receipts | **Non-upgradeable** (`Ownable`, `ReentrancyGuard`, `Pausable`) | Option A hardware-wallet admin key (direct owner for instant `pause`/`unpause`) |
+| `contracts/GiveTimelockController.sol` | OpenZeppelin `TimelockController` artifact wrapper used for 72h fund-holding governance | **Non-upgradeable** | Self-governing (Option A hardware-wallet proposer/executor/canceller; multisig post-MVP) |
 
 ### Legacy / Sibling Contracts (Context Only)
 - `contracts/DurationDonation.sol`: V1 UUPS upgradeable donation contract (retained for V1 storage-layout and upgrade regression tests; live V1 proxy mutations remain frozen under `GIV-1035`).
@@ -96,3 +96,32 @@ auditor; each is either a false positive or an intentional design choice.
   - Deny-by-default token allowlist, Stage-1 per-tx cap (`500` units), rolling-24h daily cap (`2,500` units), per-token gross minimum (incl. a 6-decimal `100e6` == $100 settlement and below-minimum revert), window expiry reset, batch config updates, and pause/unpause controls.
 - **Deploy-config Tests:** `test/Stage1TokenConfig.test.js` verifies the Stage-1 resolver, the `MOCK` resolution, the "refuse to deploy unconfigured chain" guard, and the per-chain cap values used by `deploy-universal.cjs`.
 - **Registry Tests:** `test/CharityRegistry.test.js` verifies standalone registry deployment, registration, batch migration, status updates, and ownership transfer.
+- **MVP-SEC-04 Governance & Hold Tests:** `test/MvpSec04Governance.test.js` verifies the Option A ownership split (`DonationV3` owned directly by the hardware-wallet admin key; `CharityRegistry` owned by the 72h `TimelockController`), immediate `pause()`/`unpause()` across all ERC20 and native donation paths, non-owner rejection, un-waivable 72h registry-change hold on wallet rotation, cancel-and-freeze via `TimelockController.cancel`, and timelocked `CharityRegistry.transferOwnership`.
+
+---
+
+## 5. Governance Decision & IRP §11 Cross-Check (`MVP-SEC-04` / `MVP-CHR-07`)
+
+### Decision — Registry-Change Hold & Emergency Pause (Recorded 2026-12-06)
+1. **72-Hour Registry-Change Hold (Hybrid On-Chain Timelock + Backend Re-Proof):**
+   - `CharityRegistry` remains owned by the 72-hour `TimelockController` (`FUND_HOLDING_DELAY = 259200s`), with the Option A hardware-wallet admin key holding `PROPOSER_ROLE`, `EXECUTOR_ROLE`, and `CANCELLER_ROLE`.
+   - After the backend records charity re-proof as complete (Payout Change and Wallet Attribution Policy Articles II–IV), the admin key schedules the atomic registry update via `scheduleBatch` (`registerCharity(newWallet)` + `updateCharityStatus(oldWallet, false)`), starting the un-waivable 72h on-chain countdown and emitting `CallScheduled`.
+   - During the 72h window, the existing wallet remains active and continues receiving donations. If any Notice Recipient triggers cancel-and-freeze (Policy Art. V §4), the admin key calls `timelock.cancel(opId)` (`CANCELLER_ROLE`), permanently aborting the pending rotation.
+   - After 72h elapses without cancellation, the admin key executes `executeBatch`, atomically activating the new wallet and deactivating the old wallet.
+2. **Direct Hardware-Wallet Ownership on `DonationV3` (Instant Pause/Unpause):**
+   - `scripts/deploy-universal.cjs` deploys `DonationV3` with `initialOwner = adminAddress` (`ADMIN_ADDRESS || MULTISIG_ADDRESS || deployer.address`) and asserts `donationV3.owner() === adminAddress` post-deploy, while asserting `charityRegistry.owner() === timelocks.fundHolding72h`.
+   - This allows the hardware-wallet admin key to execute `DonationV3.pause()` and `unpause()` immediately during an incident (IRP §5.5) with **zero Solidity changes** to frozen `DonationV3.sol` or `CharityRegistry.sol`.
+3. **Documented Emergency Suspension Trade-Off:**
+   - `CharityRegistry.sol` has a single `Ownable` owner and **no separate non-timelocked suspension role**. Because `CharityRegistry` is owned by the 72h timelock, `updateCharityStatus(charity, false)` is also subject to the 72h delay.
+   - To preserve the V2 contract freeze without adding a new Solidity role, immediate per-charity containment relies on disabling the charity route in the frontend/backend (and, for severe incidents, calling `DonationV3.pause()` immediately) while `updateCharityStatus(charity, false)` executes through the 72h timelock.
+
+### IRP §11 (Admin Key Custody) Cross-Check
+- **Current IRP state (`Files/IncidentResponsePlan.docx`, v0.1 draft):** Contains Sections 1–10 and Appendices A–C; **Section 11 (Admin Key Custody) has not yet been authored** (§1 notes the draft is the incident half of the planned Admin Key and Incident Response Policy under `MVP-SEC-04`).
+- **Contract-side items verified for IRP & Payout Policy:**
+  - *IRP §5.5 `[VERIFY:]` (can `CharityRegistry` admin be transferred?):* **Yes** — `CharityRegistry` inherits `Ownable.transferOwnership` and ownership transfer through the 72h timelock is tested in `test/MvpSec04Governance.test.js`. If the admin key itself is compromised (so the attacker could race or cancel timelock ops), deploy a fresh `CharityRegistry` + `DonationV3` under a new admin key per IRP §5.5.
+  - *Payout Policy Art. VII §3 `[VERIFY:]` (on-chain vs backend hold):* Resolved as **hybrid on-chain 72h `TimelockController` + backend re-proof workflow** above.
+  - *IRP §9 / Payout Policy Art. VII §4 (on-chain alert surface):* Monitor `Paused`, `Unpaused`, `TreasuryUpdated`, `PlatformFeeRateUpdated`, `TokenConfigUpdated`, `OwnershipTransferred` on `DonationV3`; `CallScheduled`, `CallExecuted`, `Cancelled` on `TimelockController`; and `CharityRegistered`, `CharityStatusUpdated`, `OwnershipTransferred` on `CharityRegistry`.
+- **Open operational items to close in IRP §11 before launch (non-contract):**
+  - Document hardware-wallet model, seed-phrase backup split/storage locations, and physical custody check frequency (IRP §9 `[DECISION:]`).
+  - Resolve whether the backup Technical Responder gets standing pause access or sealed break-glass custody (IRP §2 `[DECISION:]`).
+  - Wire live alerting on the on-chain events listed above and confirm exact-amount ERC20 approvals in QA (`DonationForm.tsx` / `useDonation.ts`).
