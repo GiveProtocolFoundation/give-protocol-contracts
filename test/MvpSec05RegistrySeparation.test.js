@@ -8,18 +8,18 @@ const BASIS_POINTS = 10000n;
 const FEE_RATE = 50n; // 0.5%
 
 describe("MVP-SEC-05: Registry Separation & Timelocked Admin Ownership", () => {
-  let admin;
-  let donor;
-  let treasury;
-  let charityA;
-  let charityB;
-  let charityC;
-  let attacker;
-  let timelock72h;
-  let registry;
-  let token;
-  let tokenList;
-  let tokenConfigs;
+  let admin = null;
+  let donor = null;
+  let treasury = null;
+  let charityA = null;
+  let charityB = null;
+  let charityC = null;
+  let attacker = null;
+  let timelock72h = null;
+  let registry = null;
+  let token = null;
+  let tokenList = null;
+  let tokenConfigs = null;
 
   beforeEach(async () => {
     [admin, donor, treasury, charityA, charityB, charityC, attacker] = await ethers.getSigners();
@@ -67,6 +67,11 @@ describe("MVP-SEC-05: Registry Separation & Timelocked Admin Ownership", () => {
     ];
   });
 
+  /**
+   * Schedule and execute a CharityRegistry call through the 72h timelock.
+   * @param {string} calldata Encoded CharityRegistry function call.
+   * @param {string} saltLabel Unique label hashed as the timelock salt.
+   */
   async function scheduleAndExecuteRegistryCall(calldata, saltLabel) {
     const salt = ethers.id(saltLabel);
     const registryAddr = await registry.getAddress();
@@ -77,6 +82,48 @@ describe("MVP-SEC-05: Registry Separation & Timelocked Admin Ownership", () => {
     await timelock72h
       .connect(admin)
       .execute(registryAddr, 0n, calldata, ethers.ZeroHash, salt);
+  }
+
+  /**
+   * Assert ERC20 routing on both DonationV3 instances for a registered charity.
+   * @param {object} params Routing check parameters.
+   */
+  async function assertErc20RoutingForCharity({
+    charity,
+    v3First,
+    v3Second,
+    tokenAddr,
+    grossErc20,
+    expectedNetErc20,
+    causeId,
+  }) {
+    const beforeFirst = await token.balanceOf(charity.address);
+    await expect(
+      v3First
+        .connect(donor)
+        ["processDonation(address,address,uint256,uint256,bytes32)"](
+          charity.address,
+          tokenAddr,
+          grossErc20,
+          0n,
+          causeId,
+        ),
+    ).to.emit(v3First, "DonationProcessed");
+    expect((await token.balanceOf(charity.address)) - beforeFirst).to.equal(expectedNetErc20);
+
+    const beforeSecond = await token.balanceOf(charity.address);
+    await expect(
+      v3Second
+        .connect(donor)
+        ["processDonation(address,address,uint256,uint256,bytes32)"](
+          charity.address,
+          tokenAddr,
+          grossErc20,
+          0n,
+          causeId,
+        ),
+    ).to.emit(v3Second, "DonationProcessed");
+    expect((await token.balanceOf(charity.address)) - beforeSecond).to.equal(expectedNetErc20);
   }
 
   it("Routes ERC20 and native donations to every registered charity on a second DonationV3 deployment with zero re-entry", async () => {
@@ -124,35 +171,10 @@ describe("MVP-SEC-05: Registry Separation & Timelocked Admin Ownership", () => {
     await token.connect(donor).approve(await v3First.getAddress(), grossErc20 * 3n);
     await token.connect(donor).approve(await v3Second.getAddress(), grossErc20 * 3n);
 
-    for (const charity of [charityA, charityB, charityC]) {
-      const beforeFirst = await token.balanceOf(charity.address);
-      await expect(
-        v3First
-          .connect(donor)
-          ["processDonation(address,address,uint256,uint256,bytes32)"](
-            charity.address,
-            tokenAddr,
-            grossErc20,
-            0n,
-            causeId,
-          ),
-      ).to.emit(v3First, "DonationProcessed");
-      expect((await token.balanceOf(charity.address)) - beforeFirst).to.equal(expectedNetErc20);
-
-      const beforeSecond = await token.balanceOf(charity.address);
-      await expect(
-        v3Second
-          .connect(donor)
-          ["processDonation(address,address,uint256,uint256,bytes32)"](
-            charity.address,
-            tokenAddr,
-            grossErc20,
-            0n,
-            causeId,
-          ),
-      ).to.emit(v3Second, "DonationProcessed");
-      expect((await token.balanceOf(charity.address)) - beforeSecond).to.equal(expectedNetErc20);
-    }
+    const sharedParams = { v3First, v3Second, tokenAddr, grossErc20, expectedNetErc20, causeId };
+    await assertErc20RoutingForCharity({ charity: charityA, ...sharedParams });
+    await assertErc20RoutingForCharity({ charity: charityB, ...sharedParams });
+    await assertErc20RoutingForCharity({ charity: charityC, ...sharedParams });
 
     // Native ETH donation also routes through Instance #2 with zero re-entry.
     const grossNative = ethers.parseEther("1");
