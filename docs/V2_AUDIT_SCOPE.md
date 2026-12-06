@@ -64,9 +64,11 @@ The V2 audit scope bundles four mandatory MVP requirements into a frozen, self-c
 4. **Separated Charity Validation (MVP-SEC-05):**
    - `_requireActiveCharity(charity)` queries `charityRegistry.isRegistered(charity)` and `charityRegistry.isActive(charity)` on the standalone `CharityRegistry`.
    - `charityRegistry` is set either at construction or once via `setCharityRegistry` (`require(address(charityRegistry) == address(0))`) and cannot be repointed afterward.
-5. **Cause / Program Attribution (MVP-DON-04):**
-   - `DonationProcessed` emits `(donor, charity, token, netToCharity, totalToTreasury, totalTaxDeductible, timestamp, donationId, causeId)` with `donor`, `charity`, and `causeId` indexed.
-   - `TaxReceipt` stores `causeId` on-chain alongside beneficiary and tax-deductible totals.
+5. **Cause / Program Attribution (MVP-DON-04 — Event Shape Frozen):**
+   - `DonationProcessed` has canonical ABI signature `DonationProcessed(address,address,address,uint256,uint256,uint256,uint256,bytes32,bytes32)` with `donor`, `charity`, and `causeId` indexed (3 indexed topics).
+   - `causeId` is an opaque `bytes32` program/cause identifier (`bytes32(0)` denotes an unrestricted/general charity donation). Platform fee calculation (`platformFeeRate = 50` bps / 0.5%) is identical for designated and unrestricted donations.
+   - `TaxReceipt` stores `causeId` on-chain alongside beneficiary and tax-deductible totals, and `causeId` is included in `donationId` derivation.
+   - All ERC20 and native entry points accept `causeId`, with backwards-compatible overloads defaulting to `bytes32(0)`. No Solidity changes are required for webapp/fiat cause-designation integration (`give-protocol-contracts#39`).
 6. **Reentrancy & Checks-Effects-Interactions:**
    - All donation entry points are guarded by `nonReentrant` and `whenNotPaused`.
    - Rolling cap state (`dailyVolume`, `dailyWindowStart`), `totalReceived`, `donations`, `_donationNonce`, and `taxReceipts` are updated before external token or native transfers.
@@ -91,12 +93,13 @@ auditor; each is either a false positive or an intentional design choice.
 - **Unit & Invariant Tests:** `test/DonationV3.test.js` covers:
   - Non-upgradeability surface check (`upgradeToAndCall`, `initialize`, `proxiableUUID` absent).
   - Constructor initialization, `platformFeeRate == 50` invariant check, per-token `minDonation` exposed and tested, and deferred set-once `CharityRegistry` wiring.
-  - `causeId` emission across ERC20 (`processDonation`, `processDonationWithPercentageTip`, `processDonationWithSuggestedTip`) and native (`donateNative`) paths, plus backwards-compatible `bytes32(0)` overloads.
+  - `causeId` event-shape freeze guard (canonical `DonationProcessed` signature, topic0 hash, and indexed topic positions), indexed `causeId` log filtering, 0.5% fee parity between designated and unrestricted donations, `TaxReceipt.causeId` storage, and `causeId` emission across all ERC20 (`processDonation`, `processDonationWithPercentageTip`, `processDonationWithSuggestedTip`) and native (`donateNative`) paths plus all backwards-compatible `bytes32(0)` overloads.
   - Standalone `CharityRegistry` consumption and multi-instance registry sharing without re-registering charities.
   - Deny-by-default token allowlist, Stage-1 per-tx cap (`500` units), rolling-24h daily cap (`2,500` units), per-token gross minimum (incl. a 6-decimal `100e6` == $100 settlement and below-minimum revert), window expiry reset, batch config updates, and pause/unpause controls.
 - **Deploy-config Tests:** `test/Stage1TokenConfig.test.js` verifies the Stage-1 resolver, the `MOCK` resolution, the "refuse to deploy unconfigured chain" guard, and the per-chain cap values used by `deploy-universal.cjs`.
 - **Registry Tests:** `test/CharityRegistry.test.js` verifies standalone registry deployment, registration, batch migration, status updates, and ownership transfer.
 - **MVP-SEC-04 Governance & Hold Tests:** `test/MvpSec04Governance.test.js` verifies the Option A ownership split (`DonationV3` owned directly by the hardware-wallet admin key; `CharityRegistry` owned by the 72h `TimelockController`), immediate `pause()`/`unpause()` across all ERC20 and native donation paths, non-owner rejection, un-waivable 72h registry-change hold on wallet rotation, cancel-and-freeze via `TimelockController.cancel`, and timelocked `CharityRegistry.transferOwnership`.
+- **Registry Separation Tests (`MVP-SEC-05`):** `test/MvpSec05RegistrySeparation.test.js` verifies multi-charity routing across two distinct `DonationV3` instances pointing at the same `CharityRegistry` with zero re-entry (ERC20 and native), sole admin-key write access gated through the 72h `TimelockController`, and simultaneous deactivation propagation across both donation instances.
 
 ---
 
@@ -125,3 +128,15 @@ auditor; each is either a false positive or an intentional design choice.
   - Document hardware-wallet model, seed-phrase backup split/storage locations, and physical custody check frequency (IRP §9 `[DECISION:]`).
   - Resolve whether the backup Technical Responder gets standing pause access or sealed break-glass custody (IRP §2 `[DECISION:]`).
   - Wire live alerting on the on-chain events listed above and confirm exact-amount ERC20 approvals in QA (`DonationForm.tsx` / `useDonation.ts`).
+
+---
+
+## Registry Separation Confirmation & Testnet Proof (`MVP-SEC-05`)
+
+1. **Audit Scope Inclusion:** `contracts/CharityRegistry.sol` (113 lines, single `Ownable` inheritance, non-upgradeable, no external calls) is explicitly included in the frozen external audit scope in §2 alongside `contracts/DonationV3.sol` and `contracts/GiveTimelockController.sol`.
+2. **Governance Reconciliation ("Writable Only by the Admin Key" vs Timelock-Owned):** Consistent with the `MVP-SEC-04` / `MVP-CHR-07` governance decision, `CharityRegistry` is owned by the 72-hour `GiveTimelockController` (`259200s` delay), where the Option A hardware-wallet admin key is the sole `PROPOSER_ROLE`, `EXECUTOR_ROLE`, and `CANCELLER_ROLE` (and `TIMELOCK_ADMIN_ROLE` is self-administered by the timelock, `admin = address(0)`). No other key can write to `CharityRegistry`, and direct EOA calls (including from the admin key) revert with `OwnableUnauthorizedAccount` so every charity addition or wallet rotation passes through the un-waivable 72-hour hold.
+3. **Base Sepolia Testnet Proof (2026-12-06):** Reproducible via `scripts/prove-registry-separation-testnet.cjs` and recorded in `deployments/mvp-sec-05-baseSepolia-proof.json` (Base Sepolia, chainId `84532`, blocks `68331639–68331750`):
+   - `TimelockController (72h)`: `0xE8c8097310B174Ff2cA2D821975A650C59321804`
+   - `CharityRegistry`: `0xCF03310083b258e75D18753b2E7163533F1a1163` (3 charities registered once in batch tx `0x7fbe61324367962c47427d6ab0bd1cf8af4a009b87ebc5a882be3abf248f841c`; ownership transferred to 72h timelock in tx `0x3cb76a6c65b0069ad13658038c1af28a537f8c2f1d3b86a99e2be99242d23534`)
+   - `DonationV3` Instance #1: `0x7C46318928A223242a6569B074A3e5866A952649` (routed ERC20 donations to all 3 charities + native ETH donation)
+   - `DonationV3` Instance #2: `0x227A261007508563bC6dD4dC737563D381422f9e` (distinct deployment pointing at the same `CharityRegistry`; routed ERC20 donations to all 3 charities + native ETH donation with **0 registry writes/events** after lock at block `68331658`, exact 0.5% fee / 99.5% net conservation, and `CharityNotRegistered` revert on unregistered addresses).

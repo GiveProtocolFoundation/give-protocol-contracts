@@ -167,6 +167,33 @@ describe("DonationV3 (Non-Upgradeable V2 Donation Contract)", () => {
       await token.connect(donor).approve(await donation.getAddress(), ethers.parseEther("10000.0"));
     });
 
+    it("Should lock the DonationProcessed event ABI shape and indexed topics for audit freeze", () => {
+      const fragment = donation.interface.getEvent("DonationProcessed");
+      expect(fragment).to.not.be.undefined;
+
+      const canonicalSig =
+        "DonationProcessed(address,address,address,uint256,uint256,uint256,uint256,bytes32,bytes32)";
+      expect(fragment.format("sighash")).to.equal(canonicalSig);
+      expect(fragment.topicHash).to.equal(ethers.id(canonicalSig));
+
+      const inputs = fragment.inputs.map((inp) => ({
+        name: inp.name,
+        type: inp.type,
+        indexed: Boolean(inp.indexed),
+      }));
+      expect(inputs).to.deep.equal([
+        { name: "donor", type: "address", indexed: true },
+        { name: "charity", type: "address", indexed: true },
+        { name: "token", type: "address", indexed: false },
+        { name: "charityAmount", type: "uint256", indexed: false },
+        { name: "platformTip", type: "uint256", indexed: false },
+        { name: "totalTaxDeductible", type: "uint256", indexed: false },
+        { name: "timestamp", type: "uint256", indexed: false },
+        { name: "donationId", type: "bytes32", indexed: false },
+        { name: "causeId", type: "bytes32", indexed: true },
+      ]);
+    });
+
     it("Should emit causeId in DonationProcessed for ERC20 donation with explicit causeId", async () => {
       const charityAmount = ethers.parseEther("100.0");
       const platformTip = ethers.parseEther("5.0");
@@ -224,6 +251,9 @@ describe("DonationV3 (Non-Upgradeable V2 Donation Contract)", () => {
         (log) => log.fragment && log.fragment.name === "DonationProcessed",
       );
       expect(event.args.causeId).to.equal(ethers.ZeroHash);
+
+      const taxReceipt = await donation.getTaxReceipt(event.args.donationId);
+      expect(taxReceipt.causeId).to.equal(ethers.ZeroHash);
     });
 
     it("Should emit causeId in DonationProcessed for native donation with explicit causeId", async () => {
@@ -250,6 +280,10 @@ describe("DonationV3 (Non-Upgradeable V2 Donation Contract)", () => {
       expect(event.args.platformTip).to.equal(expectedTreasury);
       expect(event.args.totalTaxDeductible).to.equal(totalValue);
 
+      const taxReceipt = await donation.getTaxReceipt(event.args.donationId);
+      expect(taxReceipt.causeId).to.equal(SAMPLE_CAUSE_ID);
+      expect(taxReceipt.tokenAddress).to.equal(ethers.ZeroAddress);
+
       const treasuryAfter = await ethers.provider.getBalance(treasury.address);
       const charityAfter = await ethers.provider.getBalance(charity.address);
       expect(treasuryAfter - treasuryBefore).to.equal(expectedTreasury);
@@ -268,26 +302,143 @@ describe("DonationV3 (Non-Upgradeable V2 Donation Contract)", () => {
         (log) => log.fragment && log.fragment.name === "DonationProcessed",
       );
       expect(event.args.causeId).to.equal(ethers.ZeroHash);
+
+      const taxReceipt = await donation.getTaxReceipt(event.args.donationId);
+      expect(taxReceipt.causeId).to.equal(ethers.ZeroHash);
     });
 
-    it("Should thread causeId through processDonationWithPercentageTip and processDonationWithSuggestedTip", async () => {
+    it("Should thread causeId through processDonationWithPercentageTip and processDonationWithSuggestedTip (and default to bytes32(0) on 4-arg overloads)", async () => {
       const charityAmount = ethers.parseEther("100.0");
+      const tokenAddr = await token.getAddress();
       const causeA = ethers.id("education-fund-a");
       const causeB = ethers.id("medical-relief-b");
 
       const tx1 = await donation.connect(donor)[
         "processDonationWithPercentageTip(address,address,uint256,uint256,bytes32)"
-      ](charity.address, await token.getAddress(), charityAmount, 500n, causeA);
+      ](charity.address, tokenAddr, charityAmount, 500n, causeA);
       const r1 = await tx1.wait();
       const ev1 = r1.logs.find((l) => l.fragment && l.fragment.name === "DonationProcessed");
       expect(ev1.args.causeId).to.equal(causeA);
+      expect((await donation.getTaxReceipt(ev1.args.donationId)).causeId).to.equal(causeA);
+
+      const tx1Default = await donation.connect(donor)[
+        "processDonationWithPercentageTip(address,address,uint256,uint256)"
+      ](charity.address, tokenAddr, charityAmount, 500n);
+      const r1Default = await tx1Default.wait();
+      const ev1Default = r1Default.logs.find((l) => l.fragment && l.fragment.name === "DonationProcessed");
+      expect(ev1Default.args.causeId).to.equal(ethers.ZeroHash);
+      expect((await donation.getTaxReceipt(ev1Default.args.donationId)).causeId).to.equal(ethers.ZeroHash);
 
       const tx2 = await donation.connect(donor)[
         "processDonationWithSuggestedTip(address,address,uint256,uint8,bytes32)"
-      ](charity.address, await token.getAddress(), charityAmount, 1, causeB);
+      ](charity.address, tokenAddr, charityAmount, 1, causeB);
       const r2 = await tx2.wait();
       const ev2 = r2.logs.find((l) => l.fragment && l.fragment.name === "DonationProcessed");
       expect(ev2.args.causeId).to.equal(causeB);
+      expect((await donation.getTaxReceipt(ev2.args.donationId)).causeId).to.equal(causeB);
+
+      const tx2Default = await donation.connect(donor)[
+        "processDonationWithSuggestedTip(address,address,uint256,uint8)"
+      ](charity.address, tokenAddr, charityAmount, 1);
+      const r2Default = await tx2Default.wait();
+      const ev2Default = r2Default.logs.find((l) => l.fragment && l.fragment.name === "DonationProcessed");
+      expect(ev2Default.args.causeId).to.equal(ethers.ZeroHash);
+      expect((await donation.getTaxReceipt(ev2Default.args.donationId)).causeId).to.equal(ethers.ZeroHash);
+    });
+
+    it("Should support indexed log filtering by causeId (designated vs unrestricted)", async () => {
+      const tokenAddr = await token.getAddress();
+      const amount = ethers.parseEther("25.0");
+      const causeA = ethers.id("program-clean-water");
+      const causeB = ethers.id("program-school-meals");
+
+      await donation.connect(donor)[
+        "processDonation(address,address,uint256,uint256,bytes32)"
+      ](charity.address, tokenAddr, amount, 0n, causeA);
+      await donation.connect(donor)[
+        "processDonation(address,address,uint256,uint256,bytes32)"
+      ](charity.address, tokenAddr, amount, 0n, causeB);
+      await donation.connect(donor)[
+        "processDonation(address,address,uint256,uint256)"
+      ](charity.address, tokenAddr, amount, 0n);
+
+      const causeALogs = await donation.queryFilter(
+        donation.filters.DonationProcessed(
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          causeA,
+        ),
+      );
+      expect(causeALogs).to.have.lengthOf(1);
+      expect(causeALogs[0].args.causeId).to.equal(causeA);
+
+      const unrestrictedLogs = await donation.queryFilter(
+        donation.filters.DonationProcessed(
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          ethers.ZeroHash,
+        ),
+      );
+      expect(unrestrictedLogs).to.have.lengthOf(1);
+      expect(unrestrictedLogs[0].args.causeId).to.equal(ethers.ZeroHash);
+    });
+
+    it("Should charge the exact same 0.5% fee for cause-designated and unrestricted donations (ERC20 and native)", async () => {
+      const tokenAddr = await token.getAddress();
+      const erc20Gross = ethers.parseEther("100.0");
+
+      const txDesignatedErc20 = await donation.connect(donor)[
+        "processDonation(address,address,uint256,uint256,bytes32)"
+      ](charity.address, tokenAddr, erc20Gross, 0n, SAMPLE_CAUSE_ID);
+      const rDesignatedErc20 = await txDesignatedErc20.wait();
+      const evDesignatedErc20 = rDesignatedErc20.logs.find(
+        (l) => l.fragment && l.fragment.name === "DonationProcessed",
+      );
+
+      const txUnrestrictedErc20 = await donation.connect(donor)[
+        "processDonation(address,address,uint256,uint256,bytes32)"
+      ](charity.address, tokenAddr, erc20Gross, 0n, ethers.ZeroHash);
+      const rUnrestrictedErc20 = await txUnrestrictedErc20.wait();
+      const evUnrestrictedErc20 = rUnrestrictedErc20.logs.find(
+        (l) => l.fragment && l.fragment.name === "DonationProcessed",
+      );
+
+      expect(evDesignatedErc20.args.charityAmount).to.equal(evUnrestrictedErc20.args.charityAmount);
+      expect(evDesignatedErc20.args.platformTip).to.equal(evUnrestrictedErc20.args.platformTip);
+      expect(evDesignatedErc20.args.platformTip).to.equal((erc20Gross * FEE_RATE) / BASIS_POINTS);
+
+      const nativeGross = ethers.parseEther("4.0");
+      const txDesignatedNative = await donation.connect(donor)[
+        "donateNative(address,uint256,bytes32)"
+      ](charity.address, 0n, SAMPLE_CAUSE_ID, { value: nativeGross });
+      const rDesignatedNative = await txDesignatedNative.wait();
+      const evDesignatedNative = rDesignatedNative.logs.find(
+        (l) => l.fragment && l.fragment.name === "DonationProcessed",
+      );
+
+      const txUnrestrictedNative = await donation.connect(donor)[
+        "donateNative(address,uint256,bytes32)"
+      ](charity.address, 0n, ethers.ZeroHash, { value: nativeGross });
+      const rUnrestrictedNative = await txUnrestrictedNative.wait();
+      const evUnrestrictedNative = rUnrestrictedNative.logs.find(
+        (l) => l.fragment && l.fragment.name === "DonationProcessed",
+      );
+
+      expect(evDesignatedNative.args.charityAmount).to.equal(evUnrestrictedNative.args.charityAmount);
+      expect(evDesignatedNative.args.platformTip).to.equal(evUnrestrictedNative.args.platformTip);
+      expect(evDesignatedNative.args.platformTip).to.equal((nativeGross * FEE_RATE) / BASIS_POINTS);
     });
   });
 
