@@ -99,29 +99,17 @@ describe("MVP-SEC-05: Registry Separation & Timelocked Admin Ownership", () => {
   }) {
     const beforeFirst = await token.balanceOf(charity.address);
     await expect(
-      v3First
-        .connect(donor)
-        ["processDonation(address,address,uint256,uint256,bytes32)"](
-          charity.address,
-          tokenAddr,
-          grossErc20,
-          0n,
-          causeId,
-        ),
+      v3First.connect(donor)[
+        "processDonation(address,address,uint256,uint256,bytes32)"
+      ](charity.address, tokenAddr, grossErc20, 0n, causeId),
     ).to.emit(v3First, "DonationProcessed");
     expect((await token.balanceOf(charity.address)) - beforeFirst).to.equal(expectedNetErc20);
 
     const beforeSecond = await token.balanceOf(charity.address);
     await expect(
-      v3Second
-        .connect(donor)
-        ["processDonation(address,address,uint256,uint256,bytes32)"](
-          charity.address,
-          tokenAddr,
-          grossErc20,
-          0n,
-          causeId,
-        ),
+      v3Second.connect(donor)[
+        "processDonation(address,address,uint256,uint256,bytes32)"
+      ](charity.address, tokenAddr, grossErc20, 0n, causeId),
     ).to.emit(v3Second, "DonationProcessed");
     expect((await token.balanceOf(charity.address)) - beforeSecond).to.equal(expectedNetErc20);
   }
@@ -182,11 +170,11 @@ describe("MVP-SEC-05: Registry Separation & Timelocked Admin Ownership", () => {
     const expectedNetNative = grossNative - expectedFeeNative;
     const ethBefore = await ethers.provider.getBalance(charityB.address);
     await expect(
-      v3Second
-        .connect(donor)
-        ["donateNative(address,uint256,bytes32)"](charityB.address, 0n, causeId, {
-          value: grossNative,
-        }),
+      v3Second.connect(donor)[
+        "donateNative(address,uint256,bytes32)"
+      ](charityB.address, 0n, causeId, {
+        value: grossNative,
+      }),
     ).to.emit(v3Second, "DonationProcessed");
     expect((await ethers.provider.getBalance(charityB.address)) - ethBefore).to.equal(
       expectedNetNative,
@@ -194,11 +182,11 @@ describe("MVP-SEC-05: Registry Separation & Timelocked Admin Ownership", () => {
 
     // Unregistered address is rejected on Instance #2.
     await expect(
-      v3Second
-        .connect(donor)
-        ["donateNative(address,uint256,bytes32)"](attacker.address, 0n, causeId, {
-          value: grossNative,
-        }),
+      v3Second.connect(donor)[
+        "donateNative(address,uint256,bytes32)"
+      ](attacker.address, 0n, causeId, {
+        value: grossNative,
+      }),
     ).to.be.revertedWithCustomError(v3Second, "CharityNotRegistered");
   });
 
@@ -284,15 +272,15 @@ describe("MVP-SEC-05: Registry Separation & Timelocked Admin Ownership", () => {
 
     const grossNative = ethers.parseEther("0.1");
     await expect(
-      v3First
-        .connect(donor)
-        ["donateNative(address,uint256)"](charityA.address, 0n, { value: grossNative }),
+      v3First.connect(donor)[
+        "donateNative(address,uint256)"
+      ](charityA.address, 0n, { value: grossNative }),
     ).to.be.revertedWithCustomError(v3First, "CharityNotActive");
 
     await expect(
-      v3Second
-        .connect(donor)
-        ["donateNative(address,uint256)"](charityA.address, 0n, { value: grossNative }),
+      v3Second.connect(donor)[
+        "donateNative(address,uint256)"
+      ](charityA.address, 0n, { value: grossNative }),
     ).to.be.revertedWithCustomError(v3Second, "CharityNotActive");
   });
 });
