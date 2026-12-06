@@ -64,9 +64,11 @@ The V2 audit scope bundles four mandatory MVP requirements into a frozen, self-c
 4. **Separated Charity Validation (MVP-SEC-05):**
    - `_requireActiveCharity(charity)` queries `charityRegistry.isRegistered(charity)` and `charityRegistry.isActive(charity)` on the standalone `CharityRegistry`.
    - `charityRegistry` is set either at construction or once via `setCharityRegistry` (`require(address(charityRegistry) == address(0))`) and cannot be repointed afterward.
-5. **Cause / Program Attribution (MVP-DON-04):**
-   - `DonationProcessed` emits `(donor, charity, token, netToCharity, totalToTreasury, totalTaxDeductible, timestamp, donationId, causeId)` with `donor`, `charity`, and `causeId` indexed.
-   - `TaxReceipt` stores `causeId` on-chain alongside beneficiary and tax-deductible totals.
+5. **Cause / Program Attribution (MVP-DON-04 — Event Shape Frozen):**
+   - `DonationProcessed` has canonical ABI signature `DonationProcessed(address,address,address,uint256,uint256,uint256,uint256,bytes32,bytes32)` with `donor`, `charity`, and `causeId` indexed (3 indexed topics).
+   - `causeId` is an opaque `bytes32` program/cause identifier (`bytes32(0)` denotes an unrestricted/general charity donation). Platform fee calculation (`platformFeeRate = 50` bps / 0.5%) is identical for designated and unrestricted donations.
+   - `TaxReceipt` stores `causeId` on-chain alongside beneficiary and tax-deductible totals, and `causeId` is included in `donationId` derivation.
+   - All ERC20 and native entry points accept `causeId`, with backwards-compatible overloads defaulting to `bytes32(0)`. No Solidity changes are required for webapp/fiat cause-designation integration (`give-protocol-contracts#39`).
 6. **Reentrancy & Checks-Effects-Interactions:**
    - All donation entry points are guarded by `nonReentrant` and `whenNotPaused`.
    - Rolling cap state (`dailyVolume`, `dailyWindowStart`), `totalReceived`, `donations`, `_donationNonce`, and `taxReceipts` are updated before external token or native transfers.
@@ -91,7 +93,7 @@ auditor; each is either a false positive or an intentional design choice.
 - **Unit & Invariant Tests:** `test/DonationV3.test.js` covers:
   - Non-upgradeability surface check (`upgradeToAndCall`, `initialize`, `proxiableUUID` absent).
   - Constructor initialization, `platformFeeRate == 50` invariant check, per-token `minDonation` exposed and tested, and deferred set-once `CharityRegistry` wiring.
-  - `causeId` emission across ERC20 (`processDonation`, `processDonationWithPercentageTip`, `processDonationWithSuggestedTip`) and native (`donateNative`) paths, plus backwards-compatible `bytes32(0)` overloads.
+  - `causeId` event-shape freeze guard (canonical `DonationProcessed` signature, topic0 hash, and indexed topic positions), indexed `causeId` log filtering, 0.5% fee parity between designated and unrestricted donations, `TaxReceipt.causeId` storage, and `causeId` emission across all ERC20 (`processDonation`, `processDonationWithPercentageTip`, `processDonationWithSuggestedTip`) and native (`donateNative`) paths plus all backwards-compatible `bytes32(0)` overloads.
   - Standalone `CharityRegistry` consumption and multi-instance registry sharing without re-registering charities.
   - Deny-by-default token allowlist, Stage-1 per-tx cap (`500` units), rolling-24h daily cap (`2,500` units), per-token gross minimum (incl. a 6-decimal `100e6` == $100 settlement and below-minimum revert), window expiry reset, batch config updates, and pause/unpause controls.
 - **Deploy-config Tests:** `test/Stage1TokenConfig.test.js` verifies the Stage-1 resolver, the `MOCK` resolution, the "refuse to deploy unconfigured chain" guard, and the per-chain cap values used by `deploy-universal.cjs`.

@@ -1,0 +1,95 @@
+# GIV-1045 open findings, LOCAL (expected to fail)
+# forge Version: 1.10.1 | profile=findings | seed=0x4749562d31303435
+Compiling 1 files with Solc 0.8.22
+Solc 0.8.22 finished in 1.60s
+Compiler run successful!
+{"timestamp":1796488019,"event":"failure","invariant":"invariant_FINDING_strictSlidingWindow","target":"test-foundry/findings/DailyCap.findings.t.sol:DailyCapFindings","reason":"F1/F2: sliding 24h principal exceeded dailyCap"}
+
+Ran 3 tests for test-foundry/findings/DailyCap.findings.t.sol:DailyCapFindings
+[FAIL: F1/F2: sliding 24h principal exceeded dailyCap] invariant_FINDING_strictSlidingWindow
+	[Sequence] (original: 126, shrunk: 6)
+		sender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test-foundry/handlers/DonationHandler.sol:DonationHandler]0xD16d567549A2a2a2005aEACf7fB193851603dd70 calldata=burst(uint8,uint8,uint8,uint8,bytes32) args=[0, 0, 0, 0, 0x0000000000000000000000000000000000000000000000000000000000000000]
+		sender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test-foundry/handlers/DonationHandler.sol:DonationHandler]0xD16d567549A2a2a2005aEACf7fB193851603dd70 calldata=burst(uint8,uint8,uint8,uint8,bytes32) args=[1, 0, 0, 0, 0x0000000000000000000000000000000000000000000000000000000000000000]
+		sender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test-foundry/handlers/DonationHandler.sol:DonationHandler]0xD16d567549A2a2a2005aEACf7fB193851603dd70 calldata=warp(uint256) args=[0]
+		sender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test-foundry/handlers/DonationHandler.sol:DonationHandler]0xD16d567549A2a2a2005aEACf7fB193851603dd70 calldata=burst(uint8,uint8,uint8,uint8,bytes32) args=[1, 0, 0, 0, 0x0000000000000000000000000000000000000000000000000000000000000000]
+		sender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test-foundry/handlers/DonationHandler.sol:DonationHandler]0xD16d567549A2a2a2005aEACf7fB193851603dd70 calldata=warpEdge(uint8,uint8) args=[0, 24]
+		sender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test-foundry/handlers/DonationHandler.sol:DonationHandler]0xD16d567549A2a2a2005aEACf7fB193851603dd70 calldata=burst(uint8,uint8,uint8,uint8,bytes32) args=[1, 2, 0, 0, 0x0000000000000000000000000000000000000000000000000000000000000000]
+
+DailyCapFindings invariants: 1/10 invariants broken
+[FAIL: F1/F2: sliding 24h principal exceeded dailyCap] invariant_FINDING_strictSlidingWindow
+[PASS] invariant_MODEL_exact_outcomes
+[PASS] invariant_P1_conservation_and_zero_residual
+[PASS] invariant_P2_fee_rate
+[PASS] invariant_P3_deny_by_default
+[PASS] invariant_P4_caps_and_minimum
+[PASS] invariant_P5_registered_active_charity_only
+[PASS] invariant_P6_pause_and_owner_only
+[PASS] invariant_P7_causeId
+[PASS] invariant_all_labels_clean
+ DailyCapFindings invariants (runs: 64, calls: 4096, reverts: 0)
+
+╭-----------------+----------------------+-------+---------+----------╮
+| Contract        | Selector             | Calls | Reverts | Discards |
++=====================================================================+
+| DonationHandler | burst                | 487   | 0       | 0        |
+|-----------------+----------------------+-------+---------+----------|
+| DonationHandler | donateERC20          | 764   | 0       | 0        |
+|-----------------+----------------------+-------+---------+----------|
+| DonationHandler | donateNative         | 527   | 0       | 0        |
+|-----------------+----------------------+-------+---------+----------|
+| DonationHandler | nonOwnerAdmin        | 280   | 0       | 0        |
+|-----------------+----------------------+-------+---------+----------|
+| DonationHandler | ownerRepointRegistry | 246   | 0       | 0        |
+|-----------------+----------------------+-------+---------+----------|
+| DonationHandler | regOp                | 245   | 0       | 0        |
+|-----------------+----------------------+-------+---------+----------|
+| DonationHandler | setFee               | 257   | 0       | 0        |
+|-----------------+----------------------+-------+---------+----------|
+| DonationHandler | setPause             | 280   | 0       | 0        |
+|-----------------+----------------------+-------+---------+----------|
+| DonationHandler | setTokenConfig       | 252   | 0       | 0        |
+|-----------------+----------------------+-------+---------+----------|
+| DonationHandler | setTreasury          | 263   | 0       | 0        |
+|-----------------+----------------------+-------+---------+----------|
+| DonationHandler | warp                 | 260   | 0       | 0        |
+|-----------------+----------------------+-------+---------+----------|
+| DonationHandler | warpEdge             | 235   | 0       | 0        |
+╰-----------------+----------------------+-------+---------+----------╯
+
+[FAIL: F1: principal inside one sliding 24h window exceeds dailyCap] test_FINDING_F1_bucketBoundaryAllowsTwiceDailyCap() (gas: 3022687)
+[FAIL: F2: identical re-config zeroed dailyVolume] test_FINDING_F2_reconfigResetsDailyVolume() (gas: 1641661)
+Suite result: FAILED. 0 passed; 3 failed; 0 skipped; finished in 1.22s (1.21s CPU time)
+
+Ran 1 test suite in 1.23s (1.22s CPU time): 0 tests passed, 3 failed, 0 skipped (3 total tests)
+
+Failing tests:
+Encountered 3 failing tests in test-foundry/findings/DailyCap.findings.t.sol:DailyCapFindings
+[FAIL: F1/F2: sliding 24h principal exceeded dailyCap] invariant_FINDING_strictSlidingWindow
+	[Sequence] (original: 126, shrunk: 6)
+		sender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test-foundry/handlers/DonationHandler.sol:DonationHandler]0xD16d567549A2a2a2005aEACf7fB193851603dd70 calldata=burst(uint8,uint8,uint8,uint8,bytes32) args=[0, 0, 0, 0, 0x0000000000000000000000000000000000000000000000000000000000000000]
+		sender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test-foundry/handlers/DonationHandler.sol:DonationHandler]0xD16d567549A2a2a2005aEACf7fB193851603dd70 calldata=burst(uint8,uint8,uint8,uint8,bytes32) args=[1, 0, 0, 0, 0x0000000000000000000000000000000000000000000000000000000000000000]
+		sender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test-foundry/handlers/DonationHandler.sol:DonationHandler]0xD16d567549A2a2a2005aEACf7fB193851603dd70 calldata=warp(uint256) args=[0]
+		sender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test-foundry/handlers/DonationHandler.sol:DonationHandler]0xD16d567549A2a2a2005aEACf7fB193851603dd70 calldata=burst(uint8,uint8,uint8,uint8,bytes32) args=[1, 0, 0, 0, 0x0000000000000000000000000000000000000000000000000000000000000000]
+		sender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test-foundry/handlers/DonationHandler.sol:DonationHandler]0xD16d567549A2a2a2005aEACf7fB193851603dd70 calldata=warpEdge(uint8,uint8) args=[0, 24]
+		sender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test-foundry/handlers/DonationHandler.sol:DonationHandler]0xD16d567549A2a2a2005aEACf7fB193851603dd70 calldata=burst(uint8,uint8,uint8,uint8,bytes32) args=[1, 2, 0, 0, 0x0000000000000000000000000000000000000000000000000000000000000000]
+
+DailyCapFindings invariants: 1/10 invariants broken
+[FAIL: F1/F2: sliding 24h principal exceeded dailyCap] invariant_FINDING_strictSlidingWindow
+[PASS] invariant_MODEL_exact_outcomes
+[PASS] invariant_P1_conservation_and_zero_residual
+[PASS] invariant_P2_fee_rate
+[PASS] invariant_P3_deny_by_default
+[PASS] invariant_P4_caps_and_minimum
+[PASS] invariant_P5_registered_active_charity_only
+[PASS] invariant_P6_pause_and_owner_only
+[PASS] invariant_P7_causeId
+[PASS] invariant_all_labels_clean
+ DailyCapFindings invariants (runs: 64, calls: 4096, reverts: 0)
+[FAIL: F1: principal inside one sliding 24h window exceeds dailyCap] test_FINDING_F1_bucketBoundaryAllowsTwiceDailyCap() (gas: 3022687)
+[FAIL: F2: identical re-config zeroed dailyVolume] test_FINDING_F2_reconfigResetsDailyVolume() (gas: 1641661)
+
+Encountered a total of 3 failing tests, 0 tests succeeded
+
+Tip: Run `forge test --rerun` to retry only the 3 failed tests
+
+Fuzz seed: 0x4749562d31303435 (use `--fuzz-seed` to reproduce)

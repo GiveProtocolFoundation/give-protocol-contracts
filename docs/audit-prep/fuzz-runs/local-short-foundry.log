@@ -1,0 +1,92 @@
+# GIV-1045 short LOCAL Foundry run (proof the suite compiles/runs; NOT the ac-2 campaign)
+# forge Version: 1.10.1 | profile=default | invariant runs=32 depth=64 | fuzz runs=256 | seed=0x4749562d31303435 | commit-base=fdc7fe1
+No files changed, compilation skipped
+
+Ran 1 test for test-foundry/CharityRegistry.invariants.t.sol:CharityRegistryInvariants
+[PASS] invariant_R1_to_R5() (runs: 32, calls: 2048, reverts: 0)
+
+╭-----------------+---------------+-------+---------+----------╮
+| Contract        | Selector      | Calls | Reverts | Discards |
++==============================================================+
+| RegistryHandler | register      | 685   | 0       | 0        |
+|-----------------+---------------+-------+---------+----------|
+| RegistryHandler | registerBatch | 687   | 0       | 0        |
+|-----------------+---------------+-------+---------+----------|
+| RegistryHandler | setStatus     | 676   | 0       | 0        |
+╰-----------------+---------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 165.44ms (164.38ms CPU time)
+
+Ran 7 tests for test-foundry/DonationV3.adversarial.t.sol:DonationV3Adversarial
+[PASS] testFuzz_P8a_reentrantToken(uint256,uint8) (runs: 256, μ: 1770761, ~: 1768486)
+[PASS] testFuzz_P8b_reentrantNativeReceiver(uint256) (runs: 256, μ: 1063386, ~: 1074019)
+[PASS] testFuzz_P8c_feeOnTransfer_accepted_overstates(uint256,uint256) (runs: 256, μ: 1292375, ~: 1292441)
+[PASS] testFuzz_P8d_returnsFalse_reverts(uint256) (runs: 256, μ: 803208, ~: 807024)
+[PASS] testFuzz_P8e_noReturnValue_accepted(uint256,uint256) (runs: 256, μ: 942612, ~: 942612)
+[PASS] testFuzz_P8f_rejectingReceivers(uint256) (runs: 256, μ: 888721, ~: 888721)
+[PASS] testFuzz_noDirectNative(uint256) (runs: 256, μ: 38430, ~: 38430)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 163.17ms (162.60ms CPU time)
+
+Ran 3 tests for test-foundry/Governance.t.sol:Governance
+[PASS] testFuzz_P2_feeOnlyViaTimelock(uint256,uint256) (runs: 256, μ: 153830, ~: 158003)
+[PASS] testFuzz_P6_nonOwnerCannotConfigure(address,uint8,address,uint256,uint256,uint256,bool) (runs: 256, μ: 39253, ~: 39048)
+[PASS] test_noUpgradeSurface() (gas: 2929588)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 26.03ms (25.59ms CPU time)
+
+Ran 1 test for test-foundry/DonationV3.invariants.t.sol:DonationV3Invariants
+[PASS]
+DonationV3Invariants invariants:
+[PASS] invariant_MODEL_exact_outcomes
+[PASS] invariant_P1_conservation_and_zero_residual
+[PASS] invariant_P2_fee_rate
+[PASS] invariant_P3_deny_by_default
+[PASS] invariant_P4_caps_and_minimum
+[PASS] invariant_P5_registered_active_charity_only
+[PASS] invariant_P6_pause_and_owner_only
+[PASS] invariant_P7_causeId
+[PASS] invariant_all_labels_clean
+ DonationV3Invariants invariants (runs: 32, calls: 2048, reverts: 0)
+
+╭-----------------+----------------------+-------+---------+----------╮
+| Contract        | Selector             | Calls | Reverts | Discards |
++=====================================================================+
+| DonationHandler | burst                | 242   | 0       | 0        |
+|-----------------+----------------------+-------+---------+----------|
+| DonationHandler | donateERC20          | 375   | 0       | 0        |
+|-----------------+----------------------+-------+---------+----------|
+| DonationHandler | donateNative         | 276   | 0       | 0        |
+|-----------------+----------------------+-------+---------+----------|
+| DonationHandler | nonOwnerAdmin        | 141   | 0       | 0        |
+|-----------------+----------------------+-------+---------+----------|
+| DonationHandler | ownerRepointRegistry | 133   | 0       | 0        |
+|-----------------+----------------------+-------+---------+----------|
+| DonationHandler | regOp                | 118   | 0       | 0        |
+|-----------------+----------------------+-------+---------+----------|
+| DonationHandler | setFee               | 129   | 0       | 0        |
+|-----------------+----------------------+-------+---------+----------|
+| DonationHandler | setPause             | 121   | 0       | 0        |
+|-----------------+----------------------+-------+---------+----------|
+| DonationHandler | setTokenConfig       | 122   | 0       | 0        |
+|-----------------+----------------------+-------+---------+----------|
+| DonationHandler | setTreasury          | 133   | 0       | 0        |
+|-----------------+----------------------+-------+---------+----------|
+| DonationHandler | warp                 | 138   | 0       | 0        |
+|-----------------+----------------------+-------+---------+----------|
+| DonationHandler | warpEdge             | 120   | 0       | 0        |
+╰-----------------+----------------------+-------+---------+----------╯
+
+Logs:
+  successes T18 14
+  successes T6 17
+  successes native 16
+  successes TU (after owner enabled it) 0
+  reverts (all predicted) 145
+  window resets 16
+  ExceedsDailyCap reverts 24
+  causeId != 0 events 31
+  bytes32(0) overload events 16
+  strict sliding-window overruns (F1/F2, measured only) 6
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 492.40ms (486.06ms CPU time)
+
+Ran 4 test suites in 500.50ms (847.04ms CPU time): 12 tests passed, 0 failed, 0 skipped (12 total tests)
