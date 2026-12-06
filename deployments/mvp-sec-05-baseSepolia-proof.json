@@ -1,0 +1,171 @@
+{
+  "requirement": "MVP-SEC-05",
+  "issue": "GiveProtocolFoundation/give-protocol-contracts#40",
+  "network": "baseSepolia",
+  "chainId": 84532,
+  "timestamp": "2026-12-06T20:16:58.844Z",
+  "blockRange": {
+    "start": 68331639,
+    "registryLockedAt": 68331658,
+    "end": 68331750
+  },
+  "actors": {
+    "deployerAdminDonor": "0x399B5C9f102eA825f6960BF9Ec2d0A679B9e8266",
+    "proofTreasury": "0xD2b80Fd12a870bA3a9Ad68c3238cA9C571926E58",
+    "registeredCharities": [
+      {
+        "label": "charityA",
+        "address": "0xe53890d1C87Fa077c26b3b543e6aba2487a7FB5C"
+      },
+      {
+        "label": "charityB",
+        "address": "0x1CA566AE1Baa8d3af078A27C9a5B7A40AB5495ea"
+      },
+      {
+        "label": "charityC",
+        "address": "0xCE3094FF8eac4e4cbd3429407870d3090fe9c4Aa"
+      }
+    ],
+    "unregisteredCharityProbe": "0x14dC5A7E3FDC9a38bed901f2C5188F974A03B3B9"
+  },
+  "contracts": {
+    "TimelockController72h": {
+      "address": "0xE8c8097310B174Ff2cA2D821975A650C59321804",
+      "delaySeconds": 259200,
+      "deployTxHash": "0xd1e257035f0120b94a1352488db729ca6ff28151a3433c411556290ce1b7c0e4",
+      "explorerUrl": "https://sepolia.basescan.org/address/0xE8c8097310B174Ff2cA2D821975A650C59321804"
+    },
+    "CharityRegistry": {
+      "address": "0xCF03310083b258e75D18753b2E7163533F1a1163",
+      "owner": "0xE8c8097310B174Ff2cA2D821975A650C59321804",
+      "deployTxHash": "0x1fd0677943713d33605238916a03e6f23934cef2a8c743af546dc3fb260d501c",
+      "batchRegisterTxHash": "0x7fbe61324367962c47427d6ab0bd1cf8af4a009b87ebc5a882be3abf248f841c",
+      "batchRegisterTxExplorerUrl": "https://sepolia.basescan.org/tx/0x7fbe61324367962c47427d6ab0bd1cf8af4a009b87ebc5a882be3abf248f841c",
+      "transferOwnershipTxHash": "0x3cb76a6c65b0069ad13658038c1af28a537f8c2f1d3b86a99e2be99242d23534",
+      "transferOwnershipTxExplorerUrl": "https://sepolia.basescan.org/tx/0x3cb76a6c65b0069ad13658038c1af28a537f8c2f1d3b86a99e2be99242d23534",
+      "explorerUrl": "https://sepolia.basescan.org/address/0xCF03310083b258e75D18753b2E7163533F1a1163"
+    },
+    "MockERC20": {
+      "address": "0xe119Ffc93c19E3E69A3236A77aA97beb1B8B8C79",
+      "deployTxHash": "0x15daeae00f41d245c229f4883cf4bd1ca0cf2ea7924178fb6708a38a45195ef1",
+      "explorerUrl": "https://sepolia.basescan.org/address/0xe119Ffc93c19E3E69A3236A77aA97beb1B8B8C79"
+    },
+    "DonationV3_Instance1": {
+      "address": "0x7C46318928A223242a6569B074A3e5866A952649",
+      "explorerUrl": "https://sepolia.basescan.org/address/0x7C46318928A223242a6569B074A3e5866A952649",
+      "deployTxHash": "0xca84d81f48629cc97d83c0e11b44552070483a85391cceac5bec282e0bf08612",
+      "deployBlockNumber": 68331674,
+      "deployTxExplorerUrl": "https://sepolia.basescan.org/tx/0xca84d81f48629cc97d83c0e11b44552070483a85391cceac5bec282e0bf08612",
+      "charityRegistry": "0xCF03310083b258e75D18753b2E7163533F1a1163",
+      "platformFeeRate": 50,
+      "owner": "0x399B5C9f102eA825f6960BF9Ec2d0A679B9e8266",
+      "erc20Donations": [
+        {
+          "charityLabel": "charityA",
+          "charity": "0xe53890d1C87Fa077c26b3b543e6aba2487a7FB5C",
+          "grossWei": "20000000000000000000",
+          "netToCharityWei": "19900000000000000000",
+          "feeToTreasuryWei": "100000000000000000",
+          "txHash": "0x08e9664bffddf4b15c9dee6f161239ef057ba6654e0934d0280d27817a551499",
+          "blockNumber": 68331684,
+          "explorerUrl": "https://sepolia.basescan.org/tx/0x08e9664bffddf4b15c9dee6f161239ef057ba6654e0934d0280d27817a551499"
+        },
+        {
+          "charityLabel": "charityB",
+          "charity": "0x1CA566AE1Baa8d3af078A27C9a5B7A40AB5495ea",
+          "grossWei": "20000000000000000000",
+          "netToCharityWei": "19900000000000000000",
+          "feeToTreasuryWei": "100000000000000000",
+          "txHash": "0xef46c0e567e866f51673a4ef4ea51ae634888ac440f5842041279fef3288b485",
+          "blockNumber": 68331691,
+          "explorerUrl": "https://sepolia.basescan.org/tx/0xef46c0e567e866f51673a4ef4ea51ae634888ac440f5842041279fef3288b485"
+        },
+        {
+          "charityLabel": "charityC",
+          "charity": "0xCE3094FF8eac4e4cbd3429407870d3090fe9c4Aa",
+          "grossWei": "20000000000000000000",
+          "netToCharityWei": "19900000000000000000",
+          "feeToTreasuryWei": "100000000000000000",
+          "txHash": "0x7990013fbc41cd66aa603cb055423a0724734a640adb389cacab50a2d281492f",
+          "blockNumber": 68331698,
+          "explorerUrl": "https://sepolia.basescan.org/tx/0x7990013fbc41cd66aa603cb055423a0724734a640adb389cacab50a2d281492f"
+        }
+      ],
+      "nativeDonation": {
+        "charityLabel": "charityA",
+        "charity": "0xe53890d1C87Fa077c26b3b543e6aba2487a7FB5C",
+        "grossWei": "2000000000000000",
+        "netToCharityWei": "1990000000000000",
+        "feeToTreasuryWei": "10000000000000",
+        "txHash": "0xee774ababc507ac369ef6169cb59c4a0805cf2e29c366a874f9880aafdf65e74",
+        "blockNumber": 68331705,
+        "explorerUrl": "https://sepolia.basescan.org/tx/0xee774ababc507ac369ef6169cb59c4a0805cf2e29c366a874f9880aafdf65e74"
+      },
+      "unregisteredCharityRejected": true
+    },
+    "DonationV3_Instance2": {
+      "address": "0x227A261007508563bC6dD4dC737563D381422f9e",
+      "explorerUrl": "https://sepolia.basescan.org/address/0x227A261007508563bC6dD4dC737563D381422f9e",
+      "deployTxHash": "0x4e7e32771ed294b5fe55c4d2c512a80bb7b363de046e6e96a1d99c59224c4e81",
+      "deployBlockNumber": 68331710,
+      "deployTxExplorerUrl": "https://sepolia.basescan.org/tx/0x4e7e32771ed294b5fe55c4d2c512a80bb7b363de046e6e96a1d99c59224c4e81",
+      "charityRegistry": "0xCF03310083b258e75D18753b2E7163533F1a1163",
+      "platformFeeRate": 50,
+      "owner": "0x399B5C9f102eA825f6960BF9Ec2d0A679B9e8266",
+      "erc20Donations": [
+        {
+          "charityLabel": "charityA",
+          "charity": "0xe53890d1C87Fa077c26b3b543e6aba2487a7FB5C",
+          "grossWei": "30000000000000000000",
+          "netToCharityWei": "29850000000000000000",
+          "feeToTreasuryWei": "150000000000000000",
+          "txHash": "0xbf9d9f0148f9673ce86aa8664e664e80cda31d9a4bb405c214f4daba933389e9",
+          "blockNumber": 68331722,
+          "explorerUrl": "https://sepolia.basescan.org/tx/0xbf9d9f0148f9673ce86aa8664e664e80cda31d9a4bb405c214f4daba933389e9"
+        },
+        {
+          "charityLabel": "charityB",
+          "charity": "0x1CA566AE1Baa8d3af078A27C9a5B7A40AB5495ea",
+          "grossWei": "30000000000000000000",
+          "netToCharityWei": "29850000000000000000",
+          "feeToTreasuryWei": "150000000000000000",
+          "txHash": "0xa29624cb75228152d1ed4eb98379d1ff8801771cc613b52c2cefac06100ab42d",
+          "blockNumber": 68331729,
+          "explorerUrl": "https://sepolia.basescan.org/tx/0xa29624cb75228152d1ed4eb98379d1ff8801771cc613b52c2cefac06100ab42d"
+        },
+        {
+          "charityLabel": "charityC",
+          "charity": "0xCE3094FF8eac4e4cbd3429407870d3090fe9c4Aa",
+          "grossWei": "30000000000000000000",
+          "netToCharityWei": "29850000000000000000",
+          "feeToTreasuryWei": "150000000000000000",
+          "txHash": "0xdc8a8829f59f298b7dbab8f9eb7f36785ea1910d81f7c5a673d0f9b5826c161a",
+          "blockNumber": 68331736,
+          "explorerUrl": "https://sepolia.basescan.org/tx/0xdc8a8829f59f298b7dbab8f9eb7f36785ea1910d81f7c5a673d0f9b5826c161a"
+        }
+      ],
+      "nativeDonation": {
+        "charityLabel": "charityA",
+        "charity": "0xe53890d1C87Fa077c26b3b543e6aba2487a7FB5C",
+        "grossWei": "2000000000000000",
+        "netToCharityWei": "1990000000000000",
+        "feeToTreasuryWei": "10000000000000",
+        "txHash": "0x9dbc702194085e8fb407d4bab67ee158df92d3219fc64af470f329917cdd8ab6",
+        "blockNumber": 68331744,
+        "explorerUrl": "https://sepolia.basescan.org/tx/0x9dbc702194085e8fb407d4bab67ee158df92d3219fc64af470f329917cdd8ab6"
+      },
+      "unregisteredCharityRejected": true
+    }
+  },
+  "assertions": {
+    "standaloneRegistryOwnedBy72hTimelock": true,
+    "adminKeyIsTimelockProposerExecutorCanceller": true,
+    "directEoaRegistryWriteReverted": true,
+    "instance1AndInstance2DistinctAddresses": true,
+    "instance1AndInstance2ShareSameRegistry": true,
+    "zeroRegistryEventsAfterLock": true,
+    "allRegisteredCharitiesRoutedOnInstance1": true,
+    "allRegisteredCharitiesRoutedOnInstance2NoReentry": true,
+    "unregisteredCharityRejectedOnBothInstances": true
+  }
+}
