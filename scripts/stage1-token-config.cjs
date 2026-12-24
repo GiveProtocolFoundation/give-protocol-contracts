@@ -106,4 +106,132 @@ function stage1TokenConfigFor(networkName, mockTokenAddress) {
   return { tokens, configs };
 }
 
-module.exports = { STAGE1_TOKEN_CONFIGS, stage1TokenConfigFor };
+// ============================================================================
+// V2 launch testnet token config (scripts/deploy-v2.cjs, verify-v2.cjs, check-v2.cjs)
+// Kept separate from STAGE1_TOKEN_CONFIGS so existing networks' values do not change.
+// ============================================================================
+
+const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
+
+const V2_TESTNET_NETWORKS = [
+  "baseSepolia",
+  "optimismSepolia",
+  "ethereumSepolia",
+  "arbitrumSepolia",
+  "polygonAmoy",
+  "avalancheFuji",
+  "hardhat",
+];
+
+// Native caps are deliberately small so they can be exercised with faucet funds.
+// They are NOT proposed mainnet values.
+const V2_TESTNET_TOKEN_SPECS = [
+  {
+    key: "MOCK18",
+    label: "18-decimal mock (GIVE)",
+    decimals: 18,
+    enabled: true,
+    perTxCapWei: "500000000000000000000", // 500
+    dailyCapWei: "2500000000000000000000", // 2,500
+    minDonationWei: "1000000000000000", // 0.001
+  },
+  {
+    key: "MOCK6",
+    label: "6-decimal mock (tUSDC)",
+    decimals: 6,
+    enabled: true,
+    perTxCapWei: "500000000", // 500
+    dailyCapWei: "2500000000", // 2,500
+    minDonationWei: "1000000", // 1
+  },
+  {
+    key: "NATIVE",
+    label: "Native coin (address(0))",
+    token: ZERO_ADDRESS,
+    decimals: 18,
+    enabled: true,
+    perTxCapWei: "10000000000000000", // 0.01
+    dailyCapWei: "50000000000000000", // 0.05
+    minDonationWei: "1000000000000000", // 0.001
+  },
+];
+
+/**
+ * Resolve the V2 testnet token allowlist/caps/minimum for a launch testnet (or
+ * local hardhat dry run). Separate from `stage1TokenConfigFor` so existing
+ * legacy/mainnet configs remain untouched.
+ * @param {string} networkName - hre.network.name.
+ * @param {string} mock18Address - deployed 18-decimal MockERC20 address.
+ * @param {string} mock6Address - deployed 6-decimal MockERC20Decimals address.
+ * @returns {{tokens: string[], configs: Array<object>, summary: Array<object>}}
+ */
+function v2TestnetTokenConfigFor(networkName, mock18Address, mock6Address) {
+  if (!V2_TESTNET_NETWORKS.includes(networkName)) {
+    throw new Error(
+      `Network "${networkName}" is not an allowed V2 testnet. ` +
+        `Allowed: ${V2_TESTNET_NETWORKS.join(", ")}.`,
+    );
+  }
+  if (!mock18Address || mock18Address === ZERO_ADDRESS) {
+    throw new Error(`V2 testnet config for ${networkName} requires a non-zero 18-decimal MockERC20 address.`);
+  }
+  if (!mock6Address || mock6Address === ZERO_ADDRESS) {
+    throw new Error(`V2 testnet config for ${networkName} requires a non-zero 6-decimal MockERC20Decimals address.`);
+  }
+  if (mock18Address.toLowerCase() === mock6Address.toLowerCase()) {
+    throw new Error(`V2 testnet config for ${networkName}: 18-decimal and 6-decimal mock addresses must differ.`);
+  }
+
+  const tokens = [];
+  const configs = [];
+  const summary = [];
+
+  for (const spec of V2_TESTNET_TOKEN_SPECS) {
+    let token = spec.token;
+    if (spec.key === "MOCK18") {
+      token = mock18Address;
+    } else if (spec.key === "MOCK6") {
+      token = mock6Address;
+    }
+
+    const perTxCap = BigInt(spec.perTxCapWei);
+    const dailyCap = BigInt(spec.dailyCapWei);
+    const minDonation = BigInt(spec.minDonationWei);
+
+    if (minDonation <= 0n || minDonation > perTxCap || perTxCap > dailyCap) {
+      throw new Error(
+        `Invalid V2 token bounds for ${spec.key}: require 0 < minDonation <= perTxCap <= dailyCap.`,
+      );
+    }
+
+    tokens.push(token);
+    configs.push({
+      enabled: Boolean(spec.enabled),
+      perTxCap,
+      dailyCap,
+      dailyWindowStart: 0n,
+      dailyVolume: 0n,
+      minDonation,
+    });
+    summary.push({
+      key: spec.key,
+      label: spec.label,
+      token,
+      decimals: spec.decimals,
+      enabled: Boolean(spec.enabled),
+      perTxCapWei: spec.perTxCapWei,
+      dailyCapWei: spec.dailyCapWei,
+      minDonationWei: spec.minDonationWei,
+    });
+  }
+
+  return { tokens, configs, summary };
+}
+
+module.exports = {
+  STAGE1_TOKEN_CONFIGS,
+  stage1TokenConfigFor,
+  V2_TESTNET_NETWORKS,
+  V2_TESTNET_TOKEN_SPECS,
+  v2TestnetTokenConfigFor,
+};

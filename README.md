@@ -217,36 +217,48 @@ See [FUZZING.md](FUZZING.md) for setup details.
 
 ## Deployment
 
-The universal deployment script (`scripts/deploy-universal.cjs`) supports all target networks:
+### V2 Launch Testnets (`scripts/deploy-v2.cjs`)
+
+Use the V2-only scripts for `DonationV3` and `CharityRegistry` on the six launch testnets (Base Sepolia, Optimism Sepolia, Ethereum Sepolia, Arbitrum Sepolia, Polygon Amoy, Avalanche Fuji). Records are written to `deployments/v2/<network>.json` and merged under `addresses.json[network].v2` without modifying existing V1 entries.
 
 ```bash
-# Testnets
-npm run deploy:moonbase
-npm run deploy:base-sepolia
-npm run deploy:optimism-sepolia
-npm run deploy:all-testnets
+# Local dry run (no live transactions)
+npx hardhat run scripts/deploy-v2.cjs --network hardhat
 
-# Mainnets
-npm run deploy:moonbeam
-npm run deploy:base
-npm run deploy:optimism
-npm run deploy:all-mainnets
+# Deploy, verify, and run read-only checks on a launch testnet
+npm run deploy:v2:base-sepolia
+npm run verify:v2:base-sepolia
+npm run check:v2:base-sepolia
 ```
 
-Deployed addresses are written to `deployments/addresses.json` and network-specific files in `deployments/`. Contracts are automatically verified on the corresponding block explorer.
+Available suffixes for `deploy:v2:*`, `verify:v2:*`, and `check:v2:*`: `base-sepolia`, `optimism-sepolia`, `ethereum-sepolia`, `arbitrum-sepolia`, `polygon-amoy`, `avalanche-fuji`.
 
-See [DEPLOY_TO_MOONBASE.md](DEPLOY_TO_MOONBASE.md) for a step-by-step testnet deployment walkthrough.
+Required env vars (see `.env.example`): `TESTNET_DEPLOYER_PRIVATE_KEY` (no fallback to `PRIVATE_KEY`), `TESTNET_TREASURY_ADDRESS`, `TESTNET_DONOR_ADDRESS`, `TESTNET_CHARITY_A_ADDRESS`, `TESTNET_CHARITY_B_ADDRESS`, and `TESTNET_CHARITY_C_ADDRESS`. All six addresses must be valid, non-zero, distinct, and must not match any recorded mainnet role address in `deployments/`.
 
-### Supported Networks
+Verification uses Etherscan V2 (`ETHERSCAN_API_KEY`) for five testnets and Routescan (`testnet.snowtrace.io`, optional `SNOWTRACE_API_KEY`) for Avalanche Fuji (`43113`), because Etherscan V2 returns HTTP 502 for chain ID `43113`.
 
-| Network | Type | Chain ID | Explorer |
-|---------|------|----------|----------|
-| Moonbase Alpha | Testnet | 1287 | [moonscan.io](https://moonbase.moonscan.io/) |
-| Base Sepolia | Testnet | 84532 | [basescan.org](https://sepolia.basescan.org/) |
-| Optimism Sepolia | Testnet | 11155420 | [etherscan.io](https://sepolia-optimism.etherscan.io/) |
-| Moonbeam | Mainnet | 1284 | [moonscan.io](https://moonscan.io/) |
-| Base | Mainnet | 8453 | [basescan.org](https://basescan.org/) |
-| Optimism | Mainnet | 10 | [etherscan.io](https://optimistic.etherscan.io/) |
+### Legacy Universal Deployment (`scripts/deploy-universal.cjs`)
+
+`scripts/deploy-universal.cjs` deploys the legacy V1 contract suite (`DurationDonation`, `PortfolioFunds`, etc.). Mainnet runs are refused unless `ALLOW_LEGACY_MAINNET_DEPLOY=1` is explicitly set.
+
+```bash
+# Legacy testnet helpers
+npm run deploy:base-sepolia
+npm run deploy:optimism-sepolia
+```
+
+See [DEPLOY_TO_MOONBASE.md](DEPLOY_TO_MOONBASE.md) for historical Moonbase notes.
+
+### Supported V2 Launch Testnets
+
+| Network | Chain ID | Explorer | Verification |
+|---------|----------|----------|--------------|
+| Base Sepolia | 84532 | [sepolia.basescan.org](https://sepolia.basescan.org/) | Etherscan V2 |
+| Optimism Sepolia | 11155420 | [sepolia-optimism.etherscan.io](https://sepolia-optimism.etherscan.io/) | Etherscan V2 |
+| Ethereum Sepolia | 11155111 | [sepolia.etherscan.io](https://sepolia.etherscan.io/) | Etherscan V2 |
+| Arbitrum Sepolia | 421614 | [sepolia.arbiscan.io](https://sepolia.arbiscan.io/) | Etherscan V2 |
+| Polygon Amoy | 80002 | [amoy.polygonscan.com](https://amoy.polygonscan.com/) | Etherscan V2 |
+| Avalanche Fuji | 43113 | [testnet.snowtrace.io](https://testnet.snowtrace.io/) | Routescan |
 
 ## Project Structure
 

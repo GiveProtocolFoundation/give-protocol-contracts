@@ -28,7 +28,10 @@ npm run slither              # Static analysis (Slither)
 npm run fuzz:arm             # Arm fuzzing tests (Scribble)
 npm run fuzz:run             # Run fuzzing tests
 npm run fuzz:disarm          # Disarm fuzzing tests
-npm run deploy:<network>     # via scripts/deploy-universal.cjs; networks: base-sepolia, optimism-sepolia, base, optimism, ethereum, arbitrum, polygon, avalanche
+npm run deploy:v2:<testnet>  # V2-only via scripts/deploy-v2.cjs (base-sepolia, optimism-sepolia, ethereum-sepolia, arbitrum-sepolia, polygon-amoy, avalanche-fuji)
+npm run verify:v2:<testnet>  # Verify all V2 contracts (Etherscan V2; Routescan for avalanche-fuji)
+npm run check:v2:<testnet>   # Read-only assertions on roles, registry state, fee, and token configs
+npm run deploy:<network>     # Legacy V1 via scripts/deploy-universal.cjs (mainnets require ALLOW_LEGACY_MAINNET_DEPLOY=1)
 ```
 
 Mainnet deployments and admin-key actions need Rod's explicit approval; never run them on your own.
@@ -53,17 +56,23 @@ In `/contracts/`:
 ## Deployment Scripts
 
 In `/scripts/`:
-- **deploy-universal.cjs** / **verify-universal.cjs**: current multi-chain deploy and verify scripts.
-- **stage1-token-config.cjs**: stage-1 token caps and allowlist configuration.
+- **deploy-v2.cjs** / **v2-deploy-lib.cjs**: V2-only launch testnet deployment (`MockERC20` 18dp, `MockERC20Decimals` 6dp, 72h `TimelockController`, `CharityRegistry`, `DonationV3`) with resume checkpoints, role/mainnet-address guards, and non-destructive writes to `deployments/v2/<network>.json` + `addresses.json[network].v2`.
+- **verify-v2.cjs**: Explorer verification for V2 testnet records (Etherscan V2 for 5 chains; Routescan `testnet.snowtrace.io` for Avalanche Fuji `43113` because Etherscan V2 returns 502). Exits non-zero on failure.
+- **check-v2.cjs**: Read-only post-deploy assertion check for timelock delay/roles, registry ownership & A/B/C state, `DonationV3` config, and token caps.
+- **stage1-token-config.cjs**: legacy Stage-1 token config plus separate `v2TestnetTokenConfigFor` for V2 launch testnets.
+- **deploy-universal.cjs** / **verify-universal.cjs**: legacy multi-contract scripts; mainnets are refused unless `ALLOW_LEGACY_MAINNET_DEPLOY=1`.
 - **live-upgrade.cjs**, **rehearse-upgrade-fork.cjs**: legacy upgrade tooling for V1.
 - **deploy-moonbase.cjs**, **deploy-portfolio-funds*.cjs**, **create-test-schedules.cjs**: legacy.
 
 ## Environment Setup
 
 `.env` file required (never commit it):
-- `PRIVATE_KEY`: deployer key (testnets only for agents; mainnet and admin keys are hardware wallets held by Rod, never in `.env`)
-- `<CHAIN>_RPC_URL` per network (e.g. `BASE_RPC_URL`, `ARBITRUM_RPC_URL`); defaults to public RPCs if unset
-- `ETHERSCAN_API_KEY` / `BASESCAN_API_KEY`: contract verification
+- `TESTNET_DEPLOYER_PRIVATE_KEY`: dedicated deployer/admin key for the 6 launch testnets (no fallback to `PRIVATE_KEY`)
+- `TESTNET_TREASURY_ADDRESS`, `TESTNET_DONOR_ADDRESS`, `TESTNET_CHARITY_A_ADDRESS`, `TESTNET_CHARITY_B_ADDRESS`, `TESTNET_CHARITY_C_ADDRESS`: required distinct non-mainnet addresses for `deploy-v2.cjs`
+- `PRIVATE_KEY`: legacy scripts only (never used by launch testnets)
+- `<CHAIN>_RPC_URL` per network (e.g. `BASE_SEPOLIA_RPC_URL`, `POLYGON_AMOY_RPC_URL`); defaults to public RPCs if unset
+- `ETHERSCAN_API_KEY` / `BASESCAN_API_KEY`: Etherscan V2 contract verification (5 testnets)
+- `SNOWTRACE_API_KEY`: optional Routescan key for Avalanche Fuji verification
 - `HARDHAT_FORK_URL`: optional, for fork tests
 - `MOONBEAM_API_KEY`: legacy only
 
