@@ -48,7 +48,7 @@ function buildRoleSet(signers) {
 }
 
 describe("V2 testnet deploy, verify, and check tooling [MVP-DON-02]", () => {
-  let signers;
+  let signers = null;
   const tempDirs = [];
 
   before(async () => {
@@ -154,11 +154,12 @@ describe("V2 testnet deploy, verify, and check tooling [MVP-DON-02]", () => {
         network: { config: {} },
         ethers: {
           provider: {
-            getFeeData: async () => ({
-              maxPriorityFeePerGas: 1000000000n,
-              maxFeePerGas: 2000000000n,
-              gasPrice: 2000000000n,
-            }),
+            getFeeData: () =>
+              Promise.resolve({
+                maxPriorityFeePerGas: 1000000000n,
+                maxFeePerGas: 2000000000n,
+                gasPrice: 2000000000n,
+              }),
           },
         },
       };
@@ -251,7 +252,7 @@ describe("V2 testnet deploy, verify, and check tooling [MVP-DON-02]", () => {
 
       for (const [netName, expectedChainId] of v2Testnets) {
         const cfg = customChains.find((c) => c.network === netName);
-        expect(cfg, `missing customChain ${netName}`).to.not.equal(undefined);
+        expect(typeof cfg, `missing customChain ${netName}`).to.not.equal("undefined");
         expect(cfg.chainId).to.equal(expectedChainId);
         expect(cfg.urls.apiURL).to.equal(`https://api.etherscan.io/v2/api?chainid=${expectedChainId}`);
 
@@ -268,7 +269,7 @@ describe("V2 testnet deploy, verify, and check tooling [MVP-DON-02]", () => {
       expect(fujiVerifier.provider).to.equal("routescan");
       const fujiClient = Etherscan.fromChainConfig(fujiVerifier.apiKey, fujiCfg);
       expect(fujiClient.apiUrl).to.equal("https://api.routescan.io/v2/network/testnet/evm/43113/etherscan/api");
-      expect(fujiClient.chainId).to.equal(undefined);
+      expect(typeof fujiClient.chainId).to.equal("undefined");
     });
 
     it("builds verify-v2 constructor args with CharityRegistry(deployer) and DonationV3(admin)", () => {
@@ -378,80 +379,83 @@ describe("V2 testnet deploy, verify, and check tooling [MVP-DON-02]", () => {
       "mintMock18",
     ];
 
-    for (const failAfterStep of stepsToInterrupt) {
-      it(`resumes cleanly after simulated failure at ${failAfterStep}`, async () => {
-        const tmpDir = trackTemp(`give-resume-${failAfterStep}-`);
-        const originalRaw = fs.readFileSync(path.join(REAL_DEPLOYMENTS_DIR, "addresses.json"), "utf8");
-        fs.writeFileSync(path.join(tmpDir, "addresses.json"), originalRaw);
-        const recordPath = path.join(tmpDir, "v2", "hardhat.json");
-        const roles = buildRoleSet(signers);
+    async function assertResumeAfterStep(failAfterStep) {
+      const tmpDir = trackTemp(`give-resume-${failAfterStep}-`);
+      const originalRaw = fs.readFileSync(path.join(REAL_DEPLOYMENTS_DIR, "addresses.json"), "utf8");
+      fs.writeFileSync(path.join(tmpDir, "addresses.json"), originalRaw);
+      const recordPath = path.join(tmpDir, "v2", "hardhat.json");
+      const roles = buildRoleSet(signers);
 
-        let failedOnce = false;
-        let errCaught = null;
-        try {
-          await deployV2(hre, {
-            roles,
-            deploymentsDir: tmpDir,
-            mainnetCheckDir: REAL_DEPLOYMENTS_DIR,
-            recordPath,
-            retryOpts: { retryDelayMs: 0, lostTxDelayMs: 0 },
-            afterStepHook: async (stepName) => {
-              if (stepName === failAfterStep && !failedOnce) {
-                failedOnce = true;
-                throw new Error(`Simulated failure after ${stepName}`);
-              }
-            },
-          });
-        } catch (err) {
-          errCaught = err;
-        }
-        expect(errCaught, `expected simulated failure after ${failAfterStep}`).to.not.equal(null);
-        expect(errCaught.message).to.include(`Simulated failure after ${failAfterStep}`);
-
-        // While in progress, record is not complete and addresses.json is untouched.
-        const midRecord = JSON.parse(fs.readFileSync(recordPath, "utf8"));
-        expect(midRecord.status).to.equal("in_progress");
-        const midAddresses = fs.readFileSync(path.join(tmpDir, "addresses.json"), "utf8");
-        expect(midAddresses).to.equal(originalRaw);
-
-        // Resume run completes cleanly without redeploying already-recorded contracts.
-        const finalRecord = await deployV2(hre, {
+      let failedOnce = false;
+      let errCaught = null;
+      try {
+        await deployV2(hre, {
           roles,
           deploymentsDir: tmpDir,
           mainnetCheckDir: REAL_DEPLOYMENTS_DIR,
           recordPath,
           retryOpts: { retryDelayMs: 0, lostTxDelayMs: 0 },
+          afterStepHook: (stepName) => {
+            if (stepName === failAfterStep && !failedOnce) {
+              failedOnce = true;
+              throw new Error(`Simulated failure after ${stepName}`);
+            }
+          },
         });
-        expect(finalRecord.status).to.equal("complete");
+      } catch (err) {
+        errCaught = err;
+      }
+      expect(errCaught, `expected simulated failure after ${failAfterStep}`).to.not.equal(null);
+      expect(errCaught.message).to.include(`Simulated failure after ${failAfterStep}`);
 
-        if (midRecord.contracts.MockERC20) {
-          expect(finalRecord.contracts.MockERC20.address).to.equal(midRecord.contracts.MockERC20.address);
-        }
-        if (midRecord.contracts.MockERC20Decimals) {
-          expect(finalRecord.contracts.MockERC20Decimals.address).to.equal(
-            midRecord.contracts.MockERC20Decimals.address,
-          );
-        }
-        if (midRecord.timelocks.fundHolding72h) {
-          expect(finalRecord.timelocks.fundHolding72h).to.equal(midRecord.timelocks.fundHolding72h);
-        }
-        if (midRecord.contracts.CharityRegistry) {
-          expect(finalRecord.contracts.CharityRegistry.address).to.equal(
-            midRecord.contracts.CharityRegistry.address,
-          );
-        }
-        if (midRecord.contracts.DonationV3) {
-          expect(finalRecord.contracts.DonationV3.address).to.equal(midRecord.contracts.DonationV3.address);
-        }
+      // While in progress, record is not complete and addresses.json is untouched.
+      const midRecord = JSON.parse(fs.readFileSync(recordPath, "utf8"));
+      expect(midRecord.status).to.equal("in_progress");
+      const midAddresses = fs.readFileSync(path.join(tmpDir, "addresses.json"), "utf8");
+      expect(midAddresses).to.equal(originalRaw);
 
-        const checkResult = await checkV2Deployment(hre, finalRecord);
-        expect(checkResult.failed, JSON.stringify(checkResult.failed)).to.have.length(0);
-
-        // Merged into addresses.json under hardhat.v2
-        const updatedMaster = JSON.parse(fs.readFileSync(path.join(tmpDir, "addresses.json"), "utf8"));
-        expect(updatedMaster.hardhat.v2.status).to.equal("complete");
+      // Resume run completes cleanly without redeploying already-recorded contracts.
+      const finalRecord = await deployV2(hre, {
+        roles,
+        deploymentsDir: tmpDir,
+        mainnetCheckDir: REAL_DEPLOYMENTS_DIR,
+        recordPath,
+        retryOpts: { retryDelayMs: 0, lostTxDelayMs: 0 },
       });
+      expect(finalRecord.status).to.equal("complete");
+
+      if (midRecord.contracts.MockERC20) {
+        expect(finalRecord.contracts.MockERC20.address).to.equal(midRecord.contracts.MockERC20.address);
+      }
+      if (midRecord.contracts.MockERC20Decimals) {
+        expect(finalRecord.contracts.MockERC20Decimals.address).to.equal(
+          midRecord.contracts.MockERC20Decimals.address,
+        );
+      }
+      if (midRecord.timelocks.fundHolding72h) {
+        expect(finalRecord.timelocks.fundHolding72h).to.equal(midRecord.timelocks.fundHolding72h);
+      }
+      if (midRecord.contracts.CharityRegistry) {
+        expect(finalRecord.contracts.CharityRegistry.address).to.equal(
+          midRecord.contracts.CharityRegistry.address,
+        );
+      }
+      if (midRecord.contracts.DonationV3) {
+        expect(finalRecord.contracts.DonationV3.address).to.equal(midRecord.contracts.DonationV3.address);
+      }
+
+      const checkResult = await checkV2Deployment(hre, finalRecord);
+      expect(checkResult.failed, JSON.stringify(checkResult.failed)).to.have.length(0);
+
+      // Merged into addresses.json under hardhat.v2
+      const updatedMaster = JSON.parse(fs.readFileSync(path.join(tmpDir, "addresses.json"), "utf8"));
+      expect(updatedMaster.hardhat.v2.status).to.equal("complete");
     }
+
+    stepsToInterrupt.forEach((failAfterStep) => {
+      it(`resumes cleanly after simulated failure at ${failAfterStep}`, () =>
+        assertResumeAfterStep(failAfterStep));
+    });
   });
 
   describe("full local hardhat deploy, check-v2, and end-to-end donations", () => {
@@ -480,6 +484,7 @@ describe("V2 testnet deploy, verify, and check tooling [MVP-DON-02]", () => {
       const mock18 = await ethers.getContractAt("MockERC20", record.contracts.MockERC20.address);
       const mock6 = await ethers.getContractAt("MockERC20Decimals", record.contracts.MockERC20Decimals.address);
       const donationV3 = await ethers.getContractAt("DonationV3", record.contracts.DonationV3.address);
+      const donorDonationV3 = donationV3.connect(donor);
       const causeId = ethers.id("v2-testnet-e2e");
 
       // 1. 18-decimal mock donation: 100 GIVE gross -> 99.5 charityA, 0.5 treasury
@@ -493,15 +498,13 @@ describe("V2 testnet deploy, verify, and check tooling [MVP-DON-02]", () => {
       const dn18Before = await mock18.balanceOf(donor.address);
 
       await (
-        await donationV3
-          .connect(donor)
-          ["processDonation(address,address,uint256,uint256,bytes32)"](
-            charityA,
-            record.contracts.MockERC20.address,
-            gross18,
-            0n,
-            causeId,
-          )
+        await donorDonationV3["processDonation(address,address,uint256,uint256,bytes32)"](
+          charityA,
+          record.contracts.MockERC20.address,
+          gross18,
+          0n,
+          causeId,
+        )
       ).wait();
 
       expect((await mock18.balanceOf(charityA)) - cA18Before).to.equal(net18);
@@ -520,15 +523,13 @@ describe("V2 testnet deploy, verify, and check tooling [MVP-DON-02]", () => {
       const dn6Before = await mock6.balanceOf(donor.address);
 
       await (
-        await donationV3
-          .connect(donor)
-          ["processDonation(address,address,uint256,uint256,bytes32)"](
-            charityA,
-            record.contracts.MockERC20Decimals.address,
-            gross6,
-            0n,
-            causeId,
-          )
+        await donorDonationV3["processDonation(address,address,uint256,uint256,bytes32)"](
+          charityA,
+          record.contracts.MockERC20Decimals.address,
+          gross6,
+          0n,
+          causeId,
+        )
       ).wait();
 
       expect((await mock6.balanceOf(charityA)) - cA6Before).to.equal(net6);
@@ -545,9 +546,12 @@ describe("V2 testnet deploy, verify, and check tooling [MVP-DON-02]", () => {
       const trNatBefore = await ethers.provider.getBalance(treasuryAddr);
       const dnNatBefore = await ethers.provider.getBalance(donor.address);
 
-      const nativeTx = await donationV3
-        .connect(donor)
-        ["donateNative(address,uint256,bytes32)"](charityA, 0n, causeId, { value: grossNative });
+      const nativeTx = await donorDonationV3["donateNative(address,uint256,bytes32)"](
+        charityA,
+        0n,
+        causeId,
+        { value: grossNative },
+      );
       const nativeReceipt = await nativeTx.wait();
       const nativeGasCost = nativeReceipt.gasUsed * nativeReceipt.gasPrice;
 
@@ -558,21 +562,30 @@ describe("V2 testnet deploy, verify, and check tooling [MVP-DON-02]", () => {
 
       // 4. Negative paths: B unregistered, C inactive, native above 0.01 perTxCap
       await expect(
-        donationV3
-          .connect(donor)
-          ["donateNative(address,uint256,bytes32)"](charityB, 0n, causeId, { value: ethers.parseEther("0.002") }),
+        donorDonationV3["donateNative(address,uint256,bytes32)"](
+          charityB,
+          0n,
+          causeId,
+          { value: ethers.parseEther("0.002") },
+        ),
       ).to.be.revertedWithCustomError(donationV3, "CharityNotRegistered");
 
       await expect(
-        donationV3
-          .connect(donor)
-          ["donateNative(address,uint256,bytes32)"](charityC, 0n, causeId, { value: ethers.parseEther("0.002") }),
+        donorDonationV3["donateNative(address,uint256,bytes32)"](
+          charityC,
+          0n,
+          causeId,
+          { value: ethers.parseEther("0.002") },
+        ),
       ).to.be.revertedWithCustomError(donationV3, "CharityNotActive");
 
       await expect(
-        donationV3
-          .connect(donor)
-          ["donateNative(address,uint256,bytes32)"](charityA, 0n, causeId, { value: ethers.parseEther("0.02") }),
+        donorDonationV3["donateNative(address,uint256,bytes32)"](
+          charityA,
+          0n,
+          causeId,
+          { value: ethers.parseEther("0.02") },
+        ),
       ).to.be.revertedWithCustomError(donationV3, "ExceedsPerTxCap");
     });
   });
