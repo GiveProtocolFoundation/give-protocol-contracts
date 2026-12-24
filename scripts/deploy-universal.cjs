@@ -212,6 +212,14 @@ async function main() {
     );
   }
 
+  if (!chainConfig.isTestnet && process.env.ALLOW_LEGACY_MAINNET_DEPLOY !== "1") {
+    throw new Error(
+      `Refusing mainnet deploy on "${networkName}": scripts/deploy-universal.cjs deploys legacy V1 contracts ` +
+        "(DurationDonation, PortfolioFunds, etc.). Set ALLOW_LEGACY_MAINNET_DEPLOY=1 only if you intentionally " +
+        "need a legacy mainnet deploy.",
+    );
+  }
+
   console.log(`\n${"=".repeat(60)}`);
   console.log(`Deploying to ${chainConfig.name}`);
   console.log(`${"=".repeat(60)}\n`);

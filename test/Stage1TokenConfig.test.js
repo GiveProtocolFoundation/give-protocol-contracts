@@ -1,5 +1,10 @@
 const { expect } = require("chai");
-const { STAGE1_TOKEN_CONFIGS, stage1TokenConfigFor } = require("../scripts/stage1-token-config.cjs");
+const {
+  STAGE1_TOKEN_CONFIGS,
+  stage1TokenConfigFor,
+  V2_TESTNET_NETWORKS,
+  v2TestnetTokenConfigFor,
+} = require("../scripts/stage1-token-config.cjs");
 
 /**
  * Unit tests for the deploy-universal Stage-1 token-config resolver — the
@@ -63,5 +68,81 @@ describe("stage1-token-config", () => {
     expect(Object.keys(STAGE1_TOKEN_CONFIGS).sort()).to.deep.equal(
       ["arbitrum", "avalanche", "base", "baseSepolia", "ethereum", "moonbase", "optimism", "optimismSepolia", "polygon"].sort(),
     );
+  });
+});
+
+describe("v2TestnetTokenConfigFor", () => {
+  const mock18 = "0x1000000000000000000000000000000000000001";
+  const mock6 = "0x2000000000000000000000000000000000000002";
+  const zero = "0x0000000000000000000000000000000000000000";
+
+  it("covers all 6 launch testnets plus hardhat", () => {
+    expect([...V2_TESTNET_NETWORKS].sort()).to.deep.equal([
+      "arbitrumSepolia",
+      "avalancheFuji",
+      "baseSepolia",
+      "ethereumSepolia",
+      "hardhat",
+      "optimismSepolia",
+      "polygonAmoy",
+    ]);
+  });
+
+  it("returns exact V2 caps and minimums for 18-dp mock, 6-dp mock, and native coin", () => {
+    for (const net of V2_TESTNET_NETWORKS) {
+      const { tokens, configs, summary } = v2TestnetTokenConfigFor(net, mock18, mock6);
+      expect(tokens).to.deep.equal([mock18, mock6, zero]);
+      expect(configs).to.have.length(3);
+      expect(summary).to.have.length(3);
+
+      // 18-decimal mock: 500/tx, 2,500/24h, min 0.001
+      expect(configs[0]).to.deep.equal({
+        enabled: true,
+        perTxCap: 500000000000000000000n,
+        dailyCap: 2500000000000000000000n,
+        dailyWindowStart: 0n,
+        dailyVolume: 0n,
+        minDonation: 1000000000000000n,
+      });
+
+      // 6-decimal mock: 500/tx, 2,500/24h, min 1
+      expect(configs[1]).to.deep.equal({
+        enabled: true,
+        perTxCap: 500000000n,
+        dailyCap: 2500000000n,
+        dailyWindowStart: 0n,
+        dailyVolume: 0n,
+        minDonation: 1000000n,
+      });
+
+      // Native coin (address(0)): 0.01/tx, 0.05/24h, min 0.001
+      expect(configs[2]).to.deep.equal({
+        enabled: true,
+        perTxCap: 10000000000000000n,
+        dailyCap: 50000000000000000n,
+        dailyWindowStart: 0n,
+        dailyVolume: 0n,
+        minDonation: 1000000000000000n,
+      });
+    }
+  });
+
+  it("refuses mainnets and moonbase", () => {
+    for (const bad of ["base", "optimism", "ethereum", "arbitrum", "polygon", "avalanche", "moonbase", "moonbeam"]) {
+      expect(() => v2TestnetTokenConfigFor(bad, mock18, mock6)).to.throw(/not an allowed V2 testnet/);
+    }
+  });
+
+  it("rejects missing, zero, or duplicate mock token addresses", () => {
+    expect(() => v2TestnetTokenConfigFor("baseSepolia", null, mock6)).to.throw(/18-decimal/);
+    expect(() => v2TestnetTokenConfigFor("baseSepolia", zero, mock6)).to.throw(/18-decimal/);
+    expect(() => v2TestnetTokenConfigFor("baseSepolia", mock18, zero)).to.throw(/6-decimal/);
+    expect(() => v2TestnetTokenConfigFor("baseSepolia", mock18, mock18)).to.throw(/must differ/);
+  });
+
+  it("leaves legacy stage1TokenConfigFor untouched for existing networks", () => {
+    const legacy = stage1TokenConfigFor("baseSepolia", mock18);
+    expect(legacy.tokens).to.deep.equal([mock18]);
+    expect(legacy.configs[0].perTxCap).to.equal(1000000000000000000000000n);
   });
 });

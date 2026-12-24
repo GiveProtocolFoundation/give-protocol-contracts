@@ -20,6 +20,11 @@ function flatConstructorArgs(deployment) {
   const timelock72h = deployment.timelocks?.fundHolding72h || "0x0000000000000000000000000000000000000000";
   const treasury = deployment.treasury || "0x0000000000000000000000000000000000000000";
   const registry = deployment.contracts?.CharityRegistry?.address || "0x0000000000000000000000000000000000000000";
+  const admin =
+    deployment.admin ||
+    deployment.multiSig ||
+    deployment.deployer ||
+    "0x0000000000000000000000000000000000000000";
   // DonationV3 receives the same Stage-1 allowlist/config the deploy used.
   const stage1 = deployment.contracts?.DonationV3
     ? stage1TokenConfigFor(deployment.network, deployment.contracts?.MockERC20?.address || null)
@@ -27,7 +32,7 @@ function flatConstructorArgs(deployment) {
   return {
     MockERC20: ["Give Test Token", "GIVE"],
     CharityRegistry: [timelock72h],
-    DonationV3: [treasury, timelock72h, registry, stage1.tokens, stage1.configs],
+    DonationV3: [treasury, admin, registry, stage1.tokens, stage1.configs],
     DistributionExecutor: [deployment.contracts?.CharityScheduledDistribution?.proxy],
     fundHolding72h: [259200, [multiSig], [multiSig], hre.ethers.ZeroAddress],
     recordKeeping24h: [86400, [multiSig], [multiSig], hre.ethers.ZeroAddress],

@@ -35,7 +35,9 @@ const config = {
     baseSepolia: {
       url: process.env.BASE_SEPOLIA_RPC_URL || "https://sepolia.base.org",
       chainId: 84532,
-      accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : [],
+      accounts: process.env.TESTNET_DEPLOYER_PRIVATE_KEY
+        ? [process.env.TESTNET_DEPLOYER_PRIVATE_KEY]
+        : [],
       gasPrice: 1000000000
     },
     base: {
@@ -48,7 +50,9 @@ const config = {
     optimismSepolia: {
       url: process.env.OPTIMISM_SEPOLIA_RPC_URL || "https://sepolia.optimism.io",
       chainId: 11155420,
-      accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : []
+      accounts: process.env.TESTNET_DEPLOYER_PRIVATE_KEY
+        ? [process.env.TESTNET_DEPLOYER_PRIVATE_KEY]
+        : []
     },
     optimism: {
       url: process.env.OPTIMISM_RPC_URL || "https://mainnet.optimism.io",
@@ -75,6 +79,13 @@ const config = {
     },
 
     // ========== ETHEREUM ==========
+    ethereumSepolia: {
+      url: process.env.ETHEREUM_SEPOLIA_RPC_URL || "https://ethereum-sepolia-rpc.publicnode.com",
+      chainId: 11155111,
+      accounts: process.env.TESTNET_DEPLOYER_PRIVATE_KEY
+        ? [process.env.TESTNET_DEPLOYER_PRIVATE_KEY]
+        : []
+    },
     ethereum: {
       url: process.env.ETHEREUM_RPC_URL || "https://eth.drpc.org",
       chainId: 1,
@@ -82,6 +93,13 @@ const config = {
     },
 
     // ========== ARBITRUM ==========
+    arbitrumSepolia: {
+      url: process.env.ARBITRUM_SEPOLIA_RPC_URL || "https://sepolia-rollup.arbitrum.io/rpc",
+      chainId: 421614,
+      accounts: process.env.TESTNET_DEPLOYER_PRIVATE_KEY
+        ? [process.env.TESTNET_DEPLOYER_PRIVATE_KEY]
+        : []
+    },
     arbitrum: {
       url: process.env.ARBITRUM_RPC_URL || "https://arb1.arbitrum.io/rpc",
       chainId: 42161,
@@ -89,6 +107,13 @@ const config = {
     },
 
     // ========== POLYGON ==========
+    polygonAmoy: {
+      url: process.env.POLYGON_AMOY_RPC_URL || "https://polygon-amoy-bor-rpc.publicnode.com",
+      chainId: 80002,
+      accounts: process.env.TESTNET_DEPLOYER_PRIVATE_KEY
+        ? [process.env.TESTNET_DEPLOYER_PRIVATE_KEY]
+        : []
+    },
     polygon: {
       url: process.env.POLYGON_RPC_URL || "https://polygon-bor-rpc.publicnode.com",
       chainId: 137,
@@ -96,6 +121,13 @@ const config = {
     },
 
     // ========== AVALANCHE ==========
+    avalancheFuji: {
+      url: process.env.AVALANCHE_FUJI_RPC_URL || "https://api.avax-test.network/ext/bc/C/rpc",
+      chainId: 43113,
+      accounts: process.env.TESTNET_DEPLOYER_PRIVATE_KEY
+        ? [process.env.TESTNET_DEPLOYER_PRIVATE_KEY]
+        : []
+    },
     avalanche: {
       url: process.env.AVALANCHE_RPC_URL || "https://api.avax.network/ext/bc/C/rpc",
       chainId: 43114,
@@ -132,8 +164,45 @@ const config = {
         network: "optimismSepolia",
         chainId: 11155420,
         urls: {
-          apiURL: "https://api-sepolia-optimistic.etherscan.io/api",
-          browserURL: "https://sepolia-optimistic.etherscan.io"
+          apiURL: "https://api.etherscan.io/v2/api?chainid=11155420",
+          browserURL: "https://sepolia-optimism.etherscan.io"
+        }
+      },
+      {
+        network: "ethereumSepolia",
+        chainId: 11155111,
+        urls: {
+          apiURL: "https://api.etherscan.io/v2/api?chainid=11155111",
+          browserURL: "https://sepolia.etherscan.io"
+        }
+      },
+      {
+        network: "arbitrumSepolia",
+        chainId: 421614,
+        urls: {
+          apiURL: "https://api.etherscan.io/v2/api?chainid=421614",
+          browserURL: "https://sepolia.arbiscan.io"
+        }
+      },
+      {
+        network: "polygonAmoy",
+        chainId: 80002,
+        urls: {
+          apiURL: "https://api.etherscan.io/v2/api?chainid=80002",
+          browserURL: "https://amoy.polygonscan.com"
+        }
+      },
+      {
+        // Etherscan V2 does not support chainId 43113 (returns HTTP 502).
+        // Keep single-string apiKey here so @nomicfoundation/hardhat-verify@2.0.14
+        // stays in Etherscan V2 mode for the other 5 testnets; scripts/verify-v2.cjs
+        // switches apiKey to a per-network object on avalancheFuji so hardhat-verify
+        // routes Fuji to Routescan (testnet.snowtrace.io).
+        network: "avalancheFuji",
+        chainId: 43113,
+        urls: {
+          apiURL: "https://api.routescan.io/v2/network/testnet/evm/43113/etherscan/api",
+          browserURL: "https://testnet.snowtrace.io"
         }
       },
       {
