@@ -419,16 +419,17 @@ async function buildFeeOverrides(hre, chainId, priorityFeeOverride) {
   }
 
   let priorityFee = priorityFeeOverride || DEFAULT_PRIORITY_FEE_WEI;
-  let baseFee = DEFAULT_MAX_FEE_BASE_WEI;
+  let maxFeeFromNode = null;
   try {
     const fee = await hre.ethers.provider.getFeeData();
     if (!priorityFeeOverride && fee.maxPriorityFeePerGas && fee.maxPriorityFeePerGas > 0n) {
       priorityFee = fee.maxPriorityFeePerGas;
     }
     if (fee.maxFeePerGas && fee.maxFeePerGas > 0n) {
-      baseFee = fee.maxFeePerGas;
+      // ethers v6 already computes maxFeePerGas as 2 * baseFee + maxPriorityFeePerGas.
+      maxFeeFromNode = fee.maxFeePerGas;
     } else if (fee.gasPrice && fee.gasPrice > 0n) {
-      baseFee = fee.gasPrice;
+      maxFeeFromNode = fee.gasPrice * 2n;
     }
   } catch (err) {
     console.log(`     [WARN] fee data fetch failed (${err.message.slice(0, 60)}) — using defaults`);
@@ -439,7 +440,11 @@ async function buildFeeOverrides(hre, chainId, priorityFeeOverride) {
     priorityFee = POLYGON_MIN_TIP_WEI;
   }
 
-  const maxFeePerGas = baseFee * 2n + priorityFee;
+  if (maxFeeFromNode === null) {
+    maxFeeFromNode = DEFAULT_MAX_FEE_BASE_WEI + priorityFee;
+  }
+  const minMaxFee = priorityFee * 2n;
+  const maxFeePerGas = maxFeeFromNode > minMaxFee ? maxFeeFromNode : minMaxFee;
   return {
     mode: "eip1559",
     overrides: {
@@ -448,7 +453,7 @@ async function buildFeeOverrides(hre, chainId, priorityFeeOverride) {
     },
     effectiveGasPrice: maxFeePerGas,
     priorityFee,
-    baseFee,
+    baseFee: maxFeePerGas,
   };
 }
 
