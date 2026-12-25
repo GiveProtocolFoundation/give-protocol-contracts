@@ -166,7 +166,30 @@ describe("V2 testnet deploy, verify, and check tooling [MVP-DON-02]", () => {
       const feePlan = await buildFeeOverrides(mockHre, 80002n);
       expect(feePlan.mode).to.equal("eip1559");
       expect(feePlan.overrides.maxPriorityFeePerGas).to.equal(POLYGON_MIN_TIP_WEI);
-      expect(feePlan.overrides.maxFeePerGas).to.be.greaterThan(feePlan.overrides.maxPriorityFeePerGas);
+      expect(feePlan.overrides.maxFeePerGas).to.equal(POLYGON_MIN_TIP_WEI * 2n);
+    });
+
+    it("does not double-multiply node maxFeePerGas on Polygon Amoy (80002)", async () => {
+      const nodeTip = 34680000001n;
+      const nodeMaxFee = 94680000001n;
+      const mockHre = {
+        network: { config: {} },
+        ethers: {
+          provider: {
+            getFeeData: () =>
+              Promise.resolve({
+                maxPriorityFeePerGas: nodeTip,
+                maxFeePerGas: nodeMaxFee,
+                gasPrice: 64680000001n,
+              }),
+          },
+        },
+      };
+      const feePlan = await buildFeeOverrides(mockHre, 80002n);
+      expect(feePlan.mode).to.equal("eip1559");
+      expect(feePlan.overrides.maxPriorityFeePerGas).to.equal(nodeTip);
+      expect(feePlan.overrides.maxFeePerGas).to.equal(nodeMaxFee);
+      expect(feePlan.effectiveGasPrice * 7030000n).to.be.lessThan(ethers.parseEther("0.7"));
     });
 
     it("refuses a dirty working tree on live testnets unless only the resumed V2 record is dirty", () => {
