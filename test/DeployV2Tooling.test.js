@@ -370,12 +370,16 @@ describe("V2 testnet deploy, verify, and check tooling [MVP-DON-02]", () => {
       mergeV2IntoAddresses(tmpDir, "polygonAmoy", sampleAmoy);
 
       const updated = JSON.parse(fs.readFileSync(path.join(tmpDir, "addresses.json"), "utf8"));
-      // Every pre-existing network entry remains intact (except baseSepolia gains `.v2`).
+      const stripV2 = (entry) =>
+        Object.fromEntries(Object.entries(entry).filter(([key]) => key !== "v2"));
+      // Every pre-existing network entry remains intact (except baseSepolia/polygonAmoy gain updated `.v2`).
       for (const [netName, origEntry] of Object.entries(originalParsed)) {
         if (netName === "baseSepolia") {
-          const { v2, ...withoutV2 } = updated.baseSepolia;
-          expect(withoutV2).to.deep.equal(origEntry);
-          expect(v2).to.deep.equal(sampleV2);
+          expect(stripV2(updated.baseSepolia)).to.deep.equal(stripV2(origEntry));
+          expect(updated.baseSepolia.v2).to.deep.equal(sampleV2);
+        } else if (netName === "polygonAmoy") {
+          expect(stripV2(updated.polygonAmoy)).to.deep.equal(stripV2(origEntry));
+          expect(updated.polygonAmoy.v2).to.deep.equal(sampleAmoy);
         } else {
           expect(updated[netName]).to.deep.equal(origEntry);
         }
