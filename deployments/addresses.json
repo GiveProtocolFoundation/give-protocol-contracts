@@ -37,6 +37,172 @@
     "timelocks": {
       "fundHolding72h": "0xD04Ca2290703983759e8F458B6D2CD1cE321C1fc",
       "recordKeeping24h": "0x3964A54Dd021F529a3F2bbf85289b631261B9528"
+    },
+    "v2": {
+      "schemaVersion": 1,
+      "network": "baseSepolia",
+      "chainId": 84532,
+      "status": "complete",
+      "gitCommit": "6a12ed8c8b39a4db7d4b0bb00179d678912a2a36",
+      "startedAt": "2026-12-25T15:49:45.474Z",
+      "completedAt": "2026-12-25T15:49:57.529Z",
+      "roles": {
+        "deployer": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+        "admin": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+        "treasury": "0x1194468fB3685387ddB4f326ABF34d757fb49B85",
+        "donor": "0x7f68F83fF32294d0DD5ec2219B687ea54aC3a048",
+        "charityA": "0x7BB76fc5Fe9776C6e096CA3c3D32Fc9de1690124",
+        "charityB": "0x6178957f5DB24d144363e01501f46Dd425149B27",
+        "charityC": "0x05FbdD8c493886F176045a2Ee4350ac8D3E53f17"
+      },
+      "contracts": {
+        "MockERC20": {
+          "address": "0x0A8e1c42837b7FE08b01979838D64f76833d1E8B",
+          "name": "Give Test Token",
+          "symbol": "GIVE",
+          "decimals": 18,
+          "deployTxHash": "0x0974f7687832f136475512837912236234b6d8565699d660e0eee0b51a5c5791",
+          "deployBlockNumber": 76459586,
+          "constructorArgs": [
+            "Give Test Token",
+            "GIVE"
+          ]
+        },
+        "MockERC20Decimals": {
+          "address": "0x9de2F899BCF2C8292075E7113A7AE26Fbf8Ba308",
+          "name": "Give Test USD",
+          "symbol": "tUSDC",
+          "decimals": 6,
+          "deployTxHash": "0xca7ed0e0ded9caa87565e4f740c5d6902b3c4b7d59aa81d7132adddfa05db1a9",
+          "deployBlockNumber": 76459593,
+          "constructorArgs": [
+            "Give Test USD",
+            "tUSDC",
+            6
+          ]
+        },
+        "CharityRegistry": {
+          "address": "0xE844c9b94D40c6221eAf5909c71fB403c1983EE6",
+          "initialOwner": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+          "ownerAfterHandoff": "0x2eC4026ef6C15055c894f1f39f9aE1BB7f566039",
+          "deployTxHash": "0x1eac84c2490f1f54000d2f91b40fcc072a29868982f705ab89a2490c10793deb",
+          "deployBlockNumber": 76459601,
+          "constructorArgs": [
+            "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A"
+          ]
+        },
+        "DonationV3": {
+          "address": "0x2903bbb2e447De049ab7ad7d2979a87cc13C9407",
+          "deployTxHash": "0x6d55aece7dfc0ad32ec1b95573c86976b2fb04f8bb2cedb2def125ebe67c2e17",
+          "deployBlockNumber": 76459630,
+          "owner": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+          "treasury": "0x1194468fB3685387ddB4f326ABF34d757fb49B85",
+          "charityRegistry": "0xE844c9b94D40c6221eAf5909c71fB403c1983EE6"
+        }
+      },
+      "timelocks": {
+        "fundHolding72h": "0x2eC4026ef6C15055c894f1f39f9aE1BB7f566039",
+        "fundHolding72hDelay": 259200,
+        "fundHolding72hDeployTxHash": "0xc603bd8e81b4c7969e4be6a8fcf71c90903e51a04a207105ebe1f8c5f8e99f44",
+        "fundHolding72hDeployBlockNumber": 76459599,
+        "fundHolding72hConstructorArgs": [
+          259200,
+          [
+            "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A"
+          ],
+          [
+            "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A"
+          ],
+          "0x0000000000000000000000000000000000000000"
+        ]
+      },
+      "charities": {
+        "A": {
+          "address": "0x7BB76fc5Fe9776C6e096CA3c3D32Fc9de1690124",
+          "targetState": "active"
+        },
+        "B": {
+          "address": "0x6178957f5DB24d144363e01501f46Dd425149B27",
+          "targetState": "unregistered",
+          "scheduledOpId": "0xd2a1136a55c1234c1c0b94211784f644c46e506a7c696ff6472dac36c6079a86",
+          "scheduleTxHash": "0xcb720624ca3f18076e8c9adf41f80a39499b451c6c0c170c7d9e55d107047e08",
+          "scheduleBlockNumber": 76576025,
+          "salt": "0x0c4b519cf1110678b5838bb4b8b08aecc13bab536ce921bfe1f9f340108a1627",
+          "earliestExecutionTime": "2026-12-28T22:17:53.000Z"
+        },
+        "C": {
+          "address": "0x05FbdD8c493886F176045a2Ee4350ac8D3E53f17",
+          "targetState": "inactive"
+        },
+        "registerTxHash": "0x4c46fb904e1f969c8796b8555ca0e8c0291db39cb05b712cd79886cdbb1b34ab",
+        "registerBlockNumber": 76459608,
+        "deactivateCharityCTxHash": "0x939608d69db624d5a7314dff5e9813e55da6592b4c7e6c6457fcf0af145f6df8",
+        "deactivateCharityCBlockNumber": 76459616,
+        "transferOwnershipTxHash": "0xdaa29c9b4c7de3cdaca6317ce11fce974655690388cd2c99ae7c4e067d2ac4a5",
+        "transferOwnershipBlockNumber": 76459623
+      },
+      "mintTxs": {
+        "MockERC20": {
+          "txHash": "0xb940f5a950b642348c0ce5f3941044dfd22e94ddb4271ad25afacfe80ea65e2c",
+          "blockNumber": 76459637,
+          "to": "0x7f68F83fF32294d0DD5ec2219B687ea54aC3a048",
+          "amountWei": "100000000000000000000000"
+        },
+        "MockERC20Decimals": {
+          "txHash": "0x308aa3ae4a66a59e1073ba8de8cda449ec04d7b6d12f8724e3386612dd0d9afa",
+          "blockNumber": 76459644,
+          "to": "0x7f68F83fF32294d0DD5ec2219B687ea54aC3a048",
+          "amountWei": "100000000000"
+        }
+      },
+      "tokenConfig": [
+        {
+          "key": "MOCK18",
+          "label": "18-decimal mock (GIVE)",
+          "token": "0x0A8e1c42837b7FE08b01979838D64f76833d1E8B",
+          "decimals": 18,
+          "enabled": true,
+          "perTxCapWei": "500000000000000000000",
+          "dailyCapWei": "2500000000000000000000",
+          "minDonationWei": "1000000000000000"
+        },
+        {
+          "key": "MOCK6",
+          "label": "6-decimal mock (tUSDC)",
+          "token": "0x9de2F899BCF2C8292075E7113A7AE26Fbf8Ba308",
+          "decimals": 6,
+          "enabled": true,
+          "perTxCapWei": "500000000",
+          "dailyCapWei": "2500000000",
+          "minDonationWei": "1000000"
+        },
+        {
+          "key": "NATIVE",
+          "label": "Native coin (address(0))",
+          "token": "0x0000000000000000000000000000000000000000",
+          "decimals": 18,
+          "enabled": true,
+          "perTxCapWei": "10000000000000000",
+          "dailyCapWei": "50000000000000000",
+          "minDonationWei": "1000000000000000"
+        }
+      ],
+      "gasUsed": {
+        "steps": {
+          "mock18Deploy": "622500",
+          "mock6Deploy": "630393",
+          "timelockDeploy": "1641968",
+          "registryDeploy": "466395",
+          "registerCharities": "73580",
+          "deactivateCharityC": "30969",
+          "transferRegistryOwnership": "28653",
+          "donationV3Deploy": "2678669",
+          "mintMock18": "70720",
+          "mintMock6": "70672"
+        },
+        "total": "6314519"
+      },
+      "updatedAt": "2026-12-25T22:17:57.750Z"
     }
   },
   "base": {
@@ -60,7 +226,173 @@
   "optimismSepolia": {
     "network": "optimismSepolia",
     "chainId": 11155420,
-    "contracts": {}
+    "contracts": {},
+    "v2": {
+      "schemaVersion": 1,
+      "network": "optimismSepolia",
+      "chainId": 11155420,
+      "status": "complete",
+      "gitCommit": "4c81ee4ca1738bf85b1b481b46bc2e32f591fd36",
+      "startedAt": "2026-12-26T15:40:17.235Z",
+      "completedAt": "2026-12-26T15:41:02.057Z",
+      "roles": {
+        "deployer": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+        "admin": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+        "treasury": "0x1194468fB3685387ddB4f326ABF34d757fb49B85",
+        "donor": "0x7f68F83fF32294d0DD5ec2219B687ea54aC3a048",
+        "charityA": "0x7BB76fc5Fe9776C6e096CA3c3D32Fc9de1690124",
+        "charityB": "0x6178957f5DB24d144363e01501f46Dd425149B27",
+        "charityC": "0x05FbdD8c493886F176045a2Ee4350ac8D3E53f17"
+      },
+      "contracts": {
+        "MockERC20": {
+          "address": "0x0A8e1c42837b7FE08b01979838D64f76833d1E8B",
+          "name": "Give Test Token",
+          "symbol": "GIVE",
+          "decimals": 18,
+          "deployTxHash": "0x23b17b8a4988db1aca9a84158c912f28ac66ea478f1e1aae872928c8981bbc91",
+          "deployBlockNumber": 53248540,
+          "constructorArgs": [
+            "Give Test Token",
+            "GIVE"
+          ]
+        },
+        "MockERC20Decimals": {
+          "address": "0x9de2F899BCF2C8292075E7113A7AE26Fbf8Ba308",
+          "name": "Give Test USD",
+          "symbol": "tUSDC",
+          "decimals": 6,
+          "deployTxHash": "0xf672e9d13082392ac77a1a9e2d4fa2feaad4ae7b4b32eeccebb282ef9a560dfc",
+          "deployBlockNumber": 53248542,
+          "constructorArgs": [
+            "Give Test USD",
+            "tUSDC",
+            6
+          ]
+        },
+        "CharityRegistry": {
+          "address": "0xE844c9b94D40c6221eAf5909c71fB403c1983EE6",
+          "initialOwner": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+          "ownerAfterHandoff": "0x2eC4026ef6C15055c894f1f39f9aE1BB7f566039",
+          "deployTxHash": "0x4c96c4052f12cd623dce80c170a5abadf2d9ed83ccfd6473b3f1339577af60ad",
+          "deployBlockNumber": 53248544,
+          "constructorArgs": [
+            "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A"
+          ]
+        },
+        "DonationV3": {
+          "address": "0x2903bbb2e447De049ab7ad7d2979a87cc13C9407",
+          "deployTxHash": "0x82d9eb845facc56830af5349d52b82e511e3abdc2eb9d212ccffaf32b743cf7a",
+          "deployBlockNumber": 53248553,
+          "owner": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+          "treasury": "0x1194468fB3685387ddB4f326ABF34d757fb49B85",
+          "charityRegistry": "0xE844c9b94D40c6221eAf5909c71fB403c1983EE6"
+        }
+      },
+      "timelocks": {
+        "fundHolding72h": "0x2eC4026ef6C15055c894f1f39f9aE1BB7f566039",
+        "fundHolding72hDelay": 259200,
+        "fundHolding72hDeployTxHash": "0x5d0c32afc7d8253c39b58cf636552c5646d0ff722ea24b63e8c8a7a65f55a278",
+        "fundHolding72hDeployBlockNumber": 53248543,
+        "fundHolding72hConstructorArgs": [
+          259200,
+          [
+            "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A"
+          ],
+          [
+            "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A"
+          ],
+          "0x0000000000000000000000000000000000000000"
+        ]
+      },
+      "charities": {
+        "A": {
+          "address": "0x7BB76fc5Fe9776C6e096CA3c3D32Fc9de1690124",
+          "targetState": "active"
+        },
+        "B": {
+          "address": "0x6178957f5DB24d144363e01501f46Dd425149B27",
+          "targetState": "unregistered",
+          "scheduledOpId": "0x974ccd120ca771be1993cece322dbe09e8ea56a6c7035d872630c69cc2acca20",
+          "scheduleTxHash": "0x7ac204c26aeb719aadb0640f9cd86678e08b20effd66fc8397bfdfc2276c90a9",
+          "scheduleBlockNumber": 53248581,
+          "salt": "0xee15e73824bfc15529f1f20fe47a748206fe740c557a4d27293b971e619a3cdb",
+          "earliestExecutionTime": "2026-12-29T15:41:42.000Z"
+        },
+        "C": {
+          "address": "0x05FbdD8c493886F176045a2Ee4350ac8D3E53f17",
+          "targetState": "inactive"
+        },
+        "registerTxHash": "0x00211464a9e05df42e56cebde552f150180c5b35c5f9fe0a06ecc5a1e519fefd",
+        "registerBlockNumber": 53248545,
+        "deactivateCharityCTxHash": "0x2619aff4351e7dc3126937023d36b0739645c372214265a96b9834e82c81001e",
+        "deactivateCharityCBlockNumber": 53248549,
+        "transferOwnershipTxHash": "0xc98d591b777215c0017e913da192e7d04b4d7e99fed00d1451ea735d1be0e51c",
+        "transferOwnershipBlockNumber": 53248552
+      },
+      "mintTxs": {
+        "MockERC20": {
+          "txHash": "0x458200abb1a551036948d5d05f57a50bcb502f4dbe5530985de51ec46d2692f0",
+          "blockNumber": 53248556,
+          "to": "0x7f68F83fF32294d0DD5ec2219B687ea54aC3a048",
+          "amountWei": "100000000000000000000000"
+        },
+        "MockERC20Decimals": {
+          "txHash": "0x3dce679bc2cdf9018cb98ce1515de0794c59ca306c246f0295d6e7eba2cb0060",
+          "blockNumber": 53248559,
+          "to": "0x7f68F83fF32294d0DD5ec2219B687ea54aC3a048",
+          "amountWei": "100000000000"
+        }
+      },
+      "tokenConfig": [
+        {
+          "key": "MOCK18",
+          "label": "18-decimal mock (GIVE)",
+          "token": "0x0A8e1c42837b7FE08b01979838D64f76833d1E8B",
+          "decimals": 18,
+          "enabled": true,
+          "perTxCapWei": "500000000000000000000",
+          "dailyCapWei": "2500000000000000000000",
+          "minDonationWei": "1000000000000000"
+        },
+        {
+          "key": "MOCK6",
+          "label": "6-decimal mock (tUSDC)",
+          "token": "0x9de2F899BCF2C8292075E7113A7AE26Fbf8Ba308",
+          "decimals": 6,
+          "enabled": true,
+          "perTxCapWei": "500000000",
+          "dailyCapWei": "2500000000",
+          "minDonationWei": "1000000"
+        },
+        {
+          "key": "NATIVE",
+          "label": "Native coin (address(0))",
+          "token": "0x0000000000000000000000000000000000000000",
+          "decimals": 18,
+          "enabled": true,
+          "perTxCapWei": "10000000000000000",
+          "dailyCapWei": "50000000000000000",
+          "minDonationWei": "1000000000000000"
+        }
+      ],
+      "gasUsed": {
+        "steps": {
+          "mock18Deploy": "622500",
+          "mock6Deploy": "630393",
+          "timelockDeploy": "1641968",
+          "registryDeploy": "466395",
+          "registerCharities": "73580",
+          "deactivateCharityC": "30969",
+          "transferRegistryOwnership": "28653",
+          "donationV3Deploy": "2678669",
+          "mintMock18": "70720",
+          "mintMock6": "70672"
+        },
+        "total": "6314519"
+      },
+      "updatedAt": "2026-12-26T15:41:44.624Z"
+    }
   },
   "optimism": {
     "network": "optimism",
@@ -232,6 +564,686 @@
     "timelocks": {
       "fundHolding72h": "0xCF213aDFa7e67b80c3Be4e7FEb57038531A5011e",
       "recordKeeping24h": "0x8ADCE80e12273AC63Ae080785B9e6184e6D3207f"
+    }
+  },
+  "ethereumSepolia": {
+    "network": "ethereumSepolia",
+    "chainId": 11155111,
+    "v2": {
+      "schemaVersion": 1,
+      "network": "ethereumSepolia",
+      "chainId": 11155111,
+      "status": "complete",
+      "gitCommit": "45a146d9c6904968195655e54af84280d3b77f91",
+      "startedAt": "2026-12-25T22:18:29.004Z",
+      "completedAt": "2026-12-25T22:21:37.981Z",
+      "roles": {
+        "deployer": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+        "admin": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+        "treasury": "0x1194468fB3685387ddB4f326ABF34d757fb49B85",
+        "donor": "0x7f68F83fF32294d0DD5ec2219B687ea54aC3a048",
+        "charityA": "0x7BB76fc5Fe9776C6e096CA3c3D32Fc9de1690124",
+        "charityB": "0x6178957f5DB24d144363e01501f46Dd425149B27",
+        "charityC": "0x05FbdD8c493886F176045a2Ee4350ac8D3E53f17"
+      },
+      "contracts": {
+        "MockERC20": {
+          "address": "0xE844c9b94D40c6221eAf5909c71fB403c1983EE6",
+          "name": "Give Test Token",
+          "symbol": "GIVE",
+          "decimals": 18,
+          "deployTxHash": "0x47a9b17a5aef2b14f548e200c80c60f2bff18f886377c243b1aa81f781e53023",
+          "deployBlockNumber": 12412417,
+          "constructorArgs": [
+            "Give Test Token",
+            "GIVE"
+          ]
+        },
+        "MockERC20Decimals": {
+          "address": "0xAD5097D06507a22d36c0Db6a6083E11CC4B90ADC",
+          "name": "Give Test USD",
+          "symbol": "tUSDC",
+          "decimals": 6,
+          "deployTxHash": "0x2fc192f7dbaec53ebd5c5db15f8799d88e04f7d3a5972ba6a59c2a7ab809e0c0",
+          "deployBlockNumber": 12412418,
+          "constructorArgs": [
+            "Give Test USD",
+            "tUSDC",
+            6
+          ]
+        },
+        "CharityRegistry": {
+          "address": "0xFbE70328a79054c53dDdAF6433292f0FEe8e0BE1",
+          "initialOwner": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+          "ownerAfterHandoff": "0x6880f873e58C4fd72e69b7e6AffF04f98f839364",
+          "deployTxHash": "0x97944714e841ef0b0cd7f23e80036ebb98ec296f1c585343f358fd2c03ce41b5",
+          "deployBlockNumber": 12412420,
+          "constructorArgs": [
+            "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A"
+          ]
+        },
+        "DonationV3": {
+          "address": "0xa2140dcef362013e984ebeeEB23F6C75C5c79c7E",
+          "deployTxHash": "0x39637efebed1310d6937ee5e795cafec65c73390c02c7775c31b0c423c89bc7f",
+          "deployBlockNumber": 12412425,
+          "owner": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+          "treasury": "0x1194468fB3685387ddB4f326ABF34d757fb49B85",
+          "charityRegistry": "0xFbE70328a79054c53dDdAF6433292f0FEe8e0BE1"
+        }
+      },
+      "timelocks": {
+        "fundHolding72h": "0x6880f873e58C4fd72e69b7e6AffF04f98f839364",
+        "fundHolding72hDelay": 259200,
+        "fundHolding72hDeployTxHash": "0x36886c26c4a77c2ff76400315a60bac85acd38ae1af75ff9b72bcf9d4bbaac5c",
+        "fundHolding72hDeployBlockNumber": 12412419,
+        "fundHolding72hConstructorArgs": [
+          259200,
+          [
+            "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A"
+          ],
+          [
+            "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A"
+          ],
+          "0x0000000000000000000000000000000000000000"
+        ]
+      },
+      "charities": {
+        "A": {
+          "address": "0x7BB76fc5Fe9776C6e096CA3c3D32Fc9de1690124",
+          "targetState": "active"
+        },
+        "B": {
+          "address": "0x6178957f5DB24d144363e01501f46Dd425149B27",
+          "targetState": "unregistered",
+          "scheduledOpId": "0x666feb74d5a663828063ee5aff1e6d21018c04dac89054d86b120b3f9d8e2ba0",
+          "scheduleTxHash": "0xc9273083ccfbb21c6b069c04690afdbdc340b261b5b93480bb0af1961817c506",
+          "scheduleBlockNumber": 12412433,
+          "salt": "0xf4039e407fcaae40078e88b71782b7a96812367701f387ffea8ab0314b7f283e",
+          "earliestExecutionTime": "2026-12-28T22:22:24.000Z"
+        },
+        "C": {
+          "address": "0x05FbdD8c493886F176045a2Ee4350ac8D3E53f17",
+          "targetState": "inactive"
+        },
+        "registerTxHash": "0x7d3da1af51550c16037a135e9a5a74eb1497b7411688e456b86bcffc07b9af32",
+        "registerBlockNumber": 12412422,
+        "deactivateCharityCTxHash": "0x6028c463a41edcc2a942c7691727c4535a6ebc48b83af4ee5a06b0626f3150a8",
+        "deactivateCharityCBlockNumber": 12412423,
+        "transferOwnershipTxHash": "0x9f5a76c91cb1d130ff4af8c8d56cc84ad069bb77221d165f2fed6838f90944df",
+        "transferOwnershipBlockNumber": 12412424
+      },
+      "mintTxs": {
+        "MockERC20": {
+          "txHash": "0x4d73c8869f579114a67b7478bee9fcdacacef17fdd92447a726eea2597331b66",
+          "blockNumber": 12412428,
+          "to": "0x7f68F83fF32294d0DD5ec2219B687ea54aC3a048",
+          "amountWei": "100000000000000000000000"
+        },
+        "MockERC20Decimals": {
+          "txHash": "0x69acd0b250db9201519e69d75f5a89cb45641e0651407f3692af4232b2cf95d4",
+          "blockNumber": 12412429,
+          "to": "0x7f68F83fF32294d0DD5ec2219B687ea54aC3a048",
+          "amountWei": "100000000000"
+        }
+      },
+      "tokenConfig": [
+        {
+          "key": "MOCK18",
+          "label": "18-decimal mock (GIVE)",
+          "token": "0xE844c9b94D40c6221eAf5909c71fB403c1983EE6",
+          "decimals": 18,
+          "enabled": true,
+          "perTxCapWei": "500000000000000000000",
+          "dailyCapWei": "2500000000000000000000",
+          "minDonationWei": "1000000000000000"
+        },
+        {
+          "key": "MOCK6",
+          "label": "6-decimal mock (tUSDC)",
+          "token": "0xAD5097D06507a22d36c0Db6a6083E11CC4B90ADC",
+          "decimals": 6,
+          "enabled": true,
+          "perTxCapWei": "500000000",
+          "dailyCapWei": "2500000000",
+          "minDonationWei": "1000000"
+        },
+        {
+          "key": "NATIVE",
+          "label": "Native coin (address(0))",
+          "token": "0x0000000000000000000000000000000000000000",
+          "decimals": 18,
+          "enabled": true,
+          "perTxCapWei": "10000000000000000",
+          "dailyCapWei": "50000000000000000",
+          "minDonationWei": "1000000000000000"
+        }
+      ],
+      "gasUsed": {
+        "steps": {
+          "mock18Deploy": "4028766",
+          "mock6Deploy": "4081885",
+          "timelockDeploy": "11163458",
+          "registryDeploy": "3083401",
+          "registerCharities": "243620",
+          "deactivateCharityC": "32169",
+          "transferRegistryOwnership": "29853",
+          "donationV3Deploy": "17595813",
+          "mintMock18": "240760",
+          "mintMock6": "240712"
+        },
+        "total": "40740437"
+      },
+      "updatedAt": "2026-12-25T22:22:26.394Z"
+    }
+  },
+  "polygonAmoy": {
+    "network": "polygonAmoy",
+    "chainId": 80002,
+    "v2": {
+      "schemaVersion": 1,
+      "network": "polygonAmoy",
+      "chainId": 80002,
+      "status": "complete",
+      "gitCommit": "0d66bfb28b3f315280ea0a4bc3529704620fb3db",
+      "startedAt": "2026-12-25T22:22:57.912Z",
+      "completedAt": "2026-12-25T22:23:13.142Z",
+      "roles": {
+        "deployer": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+        "admin": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+        "treasury": "0x1194468fB3685387ddB4f326ABF34d757fb49B85",
+        "donor": "0x7f68F83fF32294d0DD5ec2219B687ea54aC3a048",
+        "charityA": "0x7BB76fc5Fe9776C6e096CA3c3D32Fc9de1690124",
+        "charityB": "0x6178957f5DB24d144363e01501f46Dd425149B27",
+        "charityC": "0x05FbdD8c493886F176045a2Ee4350ac8D3E53f17"
+      },
+      "contracts": {
+        "MockERC20": {
+          "address": "0x0A8e1c42837b7FE08b01979838D64f76833d1E8B",
+          "name": "Give Test Token",
+          "symbol": "GIVE",
+          "decimals": 18,
+          "deployTxHash": "0xd38756ab6ccb882f61e22d324b4085f2b1c21e4e3fb49b1b8199d63698e90607",
+          "deployBlockNumber": 56414520,
+          "constructorArgs": [
+            "Give Test Token",
+            "GIVE"
+          ]
+        },
+        "MockERC20Decimals": {
+          "address": "0x9de2F899BCF2C8292075E7113A7AE26Fbf8Ba308",
+          "name": "Give Test USD",
+          "symbol": "tUSDC",
+          "decimals": 6,
+          "deployTxHash": "0x08efda0846fc0cb77a25f418aa1102c3af87f764567d829da76f763fc1946ac4",
+          "deployBlockNumber": 56414521,
+          "constructorArgs": [
+            "Give Test USD",
+            "tUSDC",
+            6
+          ]
+        },
+        "CharityRegistry": {
+          "address": "0xE844c9b94D40c6221eAf5909c71fB403c1983EE6",
+          "initialOwner": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+          "ownerAfterHandoff": "0x2eC4026ef6C15055c894f1f39f9aE1BB7f566039",
+          "deployTxHash": "0x50a1767cc6647a263d6e2a8f7572189513ddf19fab821d9bf3905932ce4de933",
+          "deployBlockNumber": 56414525,
+          "constructorArgs": [
+            "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A"
+          ]
+        },
+        "DonationV3": {
+          "address": "0x2903bbb2e447De049ab7ad7d2979a87cc13C9407",
+          "deployTxHash": "0x4c67a0b86ba740df685b846501bfffb27266e631ded3eb1832d4cdbdcc8983c9",
+          "deployBlockNumber": 56414531,
+          "owner": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+          "treasury": "0x1194468fB3685387ddB4f326ABF34d757fb49B85",
+          "charityRegistry": "0xE844c9b94D40c6221eAf5909c71fB403c1983EE6"
+        }
+      },
+      "timelocks": {
+        "fundHolding72h": "0x2eC4026ef6C15055c894f1f39f9aE1BB7f566039",
+        "fundHolding72hDelay": 259200,
+        "fundHolding72hDeployTxHash": "0x118248da49b7b178b0a88f10f560fdb17bd51471dfd0955817a7ada7579c091a",
+        "fundHolding72hDeployBlockNumber": 56414523,
+        "fundHolding72hConstructorArgs": [
+          259200,
+          [
+            "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A"
+          ],
+          [
+            "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A"
+          ],
+          "0x0000000000000000000000000000000000000000"
+        ]
+      },
+      "charities": {
+        "A": {
+          "address": "0x7BB76fc5Fe9776C6e096CA3c3D32Fc9de1690124",
+          "targetState": "active"
+        },
+        "B": {
+          "address": "0x6178957f5DB24d144363e01501f46Dd425149B27",
+          "targetState": "unregistered",
+          "scheduledOpId": "0x61d8e676eb0241ff1f31e8c914f7219228d10a23e629d9fc365941937d5ba6bc",
+          "scheduleTxHash": "0x9c7ccda3647e290e0793e8843c7d687e7f00e1810a1224034ce0737ba5978a08",
+          "scheduleBlockNumber": 56414584,
+          "salt": "0x257acf7e0c1f587841efab9ce07bf7cdda7898c68bce1ee5ed3791e0ea733ddf",
+          "earliestExecutionTime": "2026-12-28T22:24:03.000Z"
+        },
+        "C": {
+          "address": "0x05FbdD8c493886F176045a2Ee4350ac8D3E53f17",
+          "targetState": "inactive"
+        },
+        "registerTxHash": "0xe58aa0188f722ef801796af5150c989e76e0dfae485afc914dee5330b4a42bf0",
+        "registerBlockNumber": 56414527,
+        "deactivateCharityCTxHash": "0x4bf766c7a48257d4d20d9ed1b48d0df91b4299bf85ab522d7eb4a5eceac58021",
+        "deactivateCharityCBlockNumber": 56414528,
+        "transferOwnershipTxHash": "0x6d6657f816e62519a27e6c8b07be0836709cb9b23f012cf5b89114ecb2507e0b",
+        "transferOwnershipBlockNumber": 56414529
+      },
+      "mintTxs": {
+        "MockERC20": {
+          "txHash": "0x5c06dd4c6c1dd4b1d93adabeaeffb62d654182b3d5ba6a95580297fc922434bf",
+          "blockNumber": 56414533,
+          "to": "0x7f68F83fF32294d0DD5ec2219B687ea54aC3a048",
+          "amountWei": "100000000000000000000000"
+        },
+        "MockERC20Decimals": {
+          "txHash": "0x4905d4b5775b37f707dde3cc3d694c049e3cc77d7b62a39f84f24c63ad9600e3",
+          "blockNumber": 56414534,
+          "to": "0x7f68F83fF32294d0DD5ec2219B687ea54aC3a048",
+          "amountWei": "100000000000"
+        }
+      },
+      "tokenConfig": [
+        {
+          "key": "MOCK18",
+          "label": "18-decimal mock (GIVE)",
+          "token": "0x0A8e1c42837b7FE08b01979838D64f76833d1E8B",
+          "decimals": 18,
+          "enabled": true,
+          "perTxCapWei": "500000000000000000000",
+          "dailyCapWei": "2500000000000000000000",
+          "minDonationWei": "1000000000000000"
+        },
+        {
+          "key": "MOCK6",
+          "label": "6-decimal mock (tUSDC)",
+          "token": "0x9de2F899BCF2C8292075E7113A7AE26Fbf8Ba308",
+          "decimals": 6,
+          "enabled": true,
+          "perTxCapWei": "500000000",
+          "dailyCapWei": "2500000000",
+          "minDonationWei": "1000000"
+        },
+        {
+          "key": "NATIVE",
+          "label": "Native coin (address(0))",
+          "token": "0x0000000000000000000000000000000000000000",
+          "decimals": 18,
+          "enabled": true,
+          "perTxCapWei": "10000000000000000",
+          "dailyCapWei": "50000000000000000",
+          "minDonationWei": "1000000000000000"
+        }
+      ],
+      "gasUsed": {
+        "steps": {
+          "mock18Deploy": "632580",
+          "mock6Deploy": "640473",
+          "timelockDeploy": "1656248",
+          "registryDeploy": "469755",
+          "registerCharities": "83660",
+          "deactivateCharityC": "36849",
+          "transferRegistryOwnership": "31173",
+          "donationV3Deploy": "2718989",
+          "mintMock18": "80800",
+          "mintMock6": "80752"
+        },
+        "total": "6431279"
+      },
+      "updatedAt": "2026-12-25T22:24:06.051Z"
+    }
+  },
+  "avalancheFuji": {
+    "network": "avalancheFuji",
+    "chainId": 43113,
+    "v2": {
+      "schemaVersion": 1,
+      "network": "avalancheFuji",
+      "chainId": 43113,
+      "status": "complete",
+      "gitCommit": "6a7d5bb5abed9aaedde6363caf40cdd9549b51ff",
+      "startedAt": "2026-12-26T14:20:10.506Z",
+      "completedAt": "2026-12-26T14:20:52.876Z",
+      "roles": {
+        "deployer": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+        "admin": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+        "treasury": "0x1194468fB3685387ddB4f326ABF34d757fb49B85",
+        "donor": "0x7f68F83fF32294d0DD5ec2219B687ea54aC3a048",
+        "charityA": "0x7BB76fc5Fe9776C6e096CA3c3D32Fc9de1690124",
+        "charityB": "0x6178957f5DB24d144363e01501f46Dd425149B27",
+        "charityC": "0x05FbdD8c493886F176045a2Ee4350ac8D3E53f17"
+      },
+      "contracts": {
+        "MockERC20": {
+          "address": "0x0A8e1c42837b7FE08b01979838D64f76833d1E8B",
+          "name": "Give Test Token",
+          "symbol": "GIVE",
+          "decimals": 18,
+          "deployTxHash": "0x7a3bf3e56f13aa44788a6627863e4f3a9f1c822d328b65eaaad6aa069737fb72",
+          "deployBlockNumber": 63320084,
+          "constructorArgs": [
+            "Give Test Token",
+            "GIVE"
+          ]
+        },
+        "MockERC20Decimals": {
+          "address": "0x9de2F899BCF2C8292075E7113A7AE26Fbf8Ba308",
+          "name": "Give Test USD",
+          "symbol": "tUSDC",
+          "decimals": 6,
+          "deployTxHash": "0xf83f4887a2153ad4d582f2c1616b850ff39f339c078f9c952f7cfafd08d6f75c",
+          "deployBlockNumber": 63320090,
+          "constructorArgs": [
+            "Give Test USD",
+            "tUSDC",
+            6
+          ]
+        },
+        "CharityRegistry": {
+          "address": "0xE844c9b94D40c6221eAf5909c71fB403c1983EE6",
+          "initialOwner": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+          "ownerAfterHandoff": "0x2eC4026ef6C15055c894f1f39f9aE1BB7f566039",
+          "deployTxHash": "0x2b5b04804f25bd70ae8c146b05f06f6de4b50d6495a67c01c534c9d49759e7a1",
+          "deployBlockNumber": 63320096,
+          "constructorArgs": [
+            "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A"
+          ]
+        },
+        "DonationV3": {
+          "address": "0x2903bbb2e447De049ab7ad7d2979a87cc13C9407",
+          "deployTxHash": "0x0ace8a83d410cb3f57eb6df440a7ce7fa48b958c867d719de32fa2fb92830e0f",
+          "deployBlockNumber": 63320110,
+          "owner": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+          "treasury": "0x1194468fB3685387ddB4f326ABF34d757fb49B85",
+          "charityRegistry": "0xE844c9b94D40c6221eAf5909c71fB403c1983EE6"
+        }
+      },
+      "timelocks": {
+        "fundHolding72h": "0x2eC4026ef6C15055c894f1f39f9aE1BB7f566039",
+        "fundHolding72hDelay": 259200,
+        "fundHolding72hDeployTxHash": "0x4ffc1b2e0123d33ce722f776a2713644dc690436baf5c5a64b03f1a4c6dc7950",
+        "fundHolding72hDeployBlockNumber": 63320092,
+        "fundHolding72hConstructorArgs": [
+          259200,
+          [
+            "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A"
+          ],
+          [
+            "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A"
+          ],
+          "0x0000000000000000000000000000000000000000"
+        ]
+      },
+      "charities": {
+        "A": {
+          "address": "0x7BB76fc5Fe9776C6e096CA3c3D32Fc9de1690124",
+          "targetState": "active"
+        },
+        "B": {
+          "address": "0x6178957f5DB24d144363e01501f46Dd425149B27",
+          "targetState": "unregistered",
+          "scheduledOpId": "0xa97f0931da16bec40571c3203549c133ca8a4f6bede6113b7c78910031abeea7",
+          "scheduleTxHash": "0x9adabda03ea799b8a0bc51c824f4092d5cf1d5de631c6f2d89e1e98df36c1274",
+          "scheduleBlockNumber": 63323409,
+          "salt": "0xa51052ca678f7d91c982ce9085aee627011ed59a81826b259023bd700ff90db0",
+          "earliestExecutionTime": "2026-12-29T15:37:01.000Z"
+        },
+        "C": {
+          "address": "0x05FbdD8c493886F176045a2Ee4350ac8D3E53f17",
+          "targetState": "inactive"
+        },
+        "registerTxHash": "0x3a1003766c53cd97cbe39cd4f3b47b98737d5fca00d172100c6f528170b253ca",
+        "registerBlockNumber": 63320102,
+        "deactivateCharityCTxHash": "0x1ae9148aeb8d8da4c0ee405dc1204bc7252aca1fd17941dd1361b03b0dd585fa",
+        "deactivateCharityCBlockNumber": 63320105,
+        "transferOwnershipTxHash": "0xd05b448540c6b86c44246aae44d123f8e7bd29c608d5cc487271dbea303e7c4a",
+        "transferOwnershipBlockNumber": 63320108
+      },
+      "mintTxs": {
+        "MockERC20": {
+          "txHash": "0x3a1e557ee4afdf0c2660952decec5333bd71b725b93cf7fdfc52874880a0337f",
+          "blockNumber": 63320112,
+          "to": "0x7f68F83fF32294d0DD5ec2219B687ea54aC3a048",
+          "amountWei": "100000000000000000000000"
+        },
+        "MockERC20Decimals": {
+          "txHash": "0xfbafe85fe341ffb2996c304865c9cd5d188b08e84c0035c46e6392e64a94d8b2",
+          "blockNumber": 63320115,
+          "to": "0x7f68F83fF32294d0DD5ec2219B687ea54aC3a048",
+          "amountWei": "100000000000"
+        }
+      },
+      "tokenConfig": [
+        {
+          "key": "MOCK18",
+          "label": "18-decimal mock (GIVE)",
+          "token": "0x0A8e1c42837b7FE08b01979838D64f76833d1E8B",
+          "decimals": 18,
+          "enabled": true,
+          "perTxCapWei": "500000000000000000000",
+          "dailyCapWei": "2500000000000000000000",
+          "minDonationWei": "1000000000000000"
+        },
+        {
+          "key": "MOCK6",
+          "label": "6-decimal mock (tUSDC)",
+          "token": "0x9de2F899BCF2C8292075E7113A7AE26Fbf8Ba308",
+          "decimals": 6,
+          "enabled": true,
+          "perTxCapWei": "500000000",
+          "dailyCapWei": "2500000000",
+          "minDonationWei": "1000000"
+        },
+        {
+          "key": "NATIVE",
+          "label": "Native coin (address(0))",
+          "token": "0x0000000000000000000000000000000000000000",
+          "decimals": 18,
+          "enabled": true,
+          "perTxCapWei": "10000000000000000",
+          "dailyCapWei": "50000000000000000",
+          "minDonationWei": "1000000000000000"
+        }
+      ],
+      "gasUsed": {
+        "steps": {
+          "mock18Deploy": "622500",
+          "mock6Deploy": "630393",
+          "timelockDeploy": "1641968",
+          "registryDeploy": "466395",
+          "registerCharities": "73580",
+          "deactivateCharityC": "30969",
+          "transferRegistryOwnership": "28653",
+          "donationV3Deploy": "2678669",
+          "mintMock18": "70720",
+          "mintMock6": "70672"
+        },
+        "total": "6314519"
+      },
+      "updatedAt": "2026-12-26T15:37:05.269Z"
+    }
+  },
+  "arbitrumSepolia": {
+    "network": "arbitrumSepolia",
+    "chainId": 421614,
+    "v2": {
+      "schemaVersion": 1,
+      "network": "arbitrumSepolia",
+      "chainId": 421614,
+      "status": "complete",
+      "gitCommit": "e034bf9ee5f1ce207a68f09cddaf63f55e55ee21",
+      "startedAt": "2026-12-26T15:42:19.745Z",
+      "completedAt": "2026-12-26T15:42:39.335Z",
+      "roles": {
+        "deployer": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+        "admin": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+        "treasury": "0x1194468fB3685387ddB4f326ABF34d757fb49B85",
+        "donor": "0x7f68F83fF32294d0DD5ec2219B687ea54aC3a048",
+        "charityA": "0x7BB76fc5Fe9776C6e096CA3c3D32Fc9de1690124",
+        "charityB": "0x6178957f5DB24d144363e01501f46Dd425149B27",
+        "charityC": "0x05FbdD8c493886F176045a2Ee4350ac8D3E53f17"
+      },
+      "contracts": {
+        "MockERC20": {
+          "address": "0x0A8e1c42837b7FE08b01979838D64f76833d1E8B",
+          "name": "Give Test Token",
+          "symbol": "GIVE",
+          "decimals": 18,
+          "deployTxHash": "0x671c5b8e0f544056e28fc31126c888d3b05876c6a9d49b8a30cdf2e7d9d906d0",
+          "deployBlockNumber": 341257772,
+          "constructorArgs": [
+            "Give Test Token",
+            "GIVE"
+          ]
+        },
+        "MockERC20Decimals": {
+          "address": "0x9de2F899BCF2C8292075E7113A7AE26Fbf8Ba308",
+          "name": "Give Test USD",
+          "symbol": "tUSDC",
+          "decimals": 6,
+          "deployTxHash": "0x8b5c9a73dfb85d9c385ec7fd61174df831c1c9153942ccb3509a71c33dea9fbe",
+          "deployBlockNumber": 341257778,
+          "constructorArgs": [
+            "Give Test USD",
+            "tUSDC",
+            6
+          ]
+        },
+        "CharityRegistry": {
+          "address": "0xE844c9b94D40c6221eAf5909c71fB403c1983EE6",
+          "initialOwner": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+          "ownerAfterHandoff": "0x2eC4026ef6C15055c894f1f39f9aE1BB7f566039",
+          "deployTxHash": "0x41c54ff29bf475a9f53185b2d54d51ced1657e037ee6a3c6fc324c9d1b8bf731",
+          "deployBlockNumber": 341257805,
+          "constructorArgs": [
+            "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A"
+          ]
+        },
+        "DonationV3": {
+          "address": "0x2903bbb2e447De049ab7ad7d2979a87cc13C9407",
+          "deployTxHash": "0xb7044bae9d838fb10df7503ffdb8a71136980f807ed4f19254c0f41eabddc24b",
+          "deployBlockNumber": 341257815,
+          "owner": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+          "treasury": "0x1194468fB3685387ddB4f326ABF34d757fb49B85",
+          "charityRegistry": "0xE844c9b94D40c6221eAf5909c71fB403c1983EE6"
+        }
+      },
+      "timelocks": {
+        "fundHolding72h": "0x2eC4026ef6C15055c894f1f39f9aE1BB7f566039",
+        "fundHolding72hDelay": 259200,
+        "fundHolding72hDeployTxHash": "0x1b07fe7ca8e659574f114ef0876f418e5f7ba7024ec5e97699cd2014ae9cb247",
+        "fundHolding72hDeployBlockNumber": 341257783,
+        "fundHolding72hConstructorArgs": [
+          259200,
+          [
+            "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A"
+          ],
+          [
+            "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A"
+          ],
+          "0x0000000000000000000000000000000000000000"
+        ]
+      },
+      "charities": {
+        "A": {
+          "address": "0x7BB76fc5Fe9776C6e096CA3c3D32Fc9de1690124",
+          "targetState": "active"
+        },
+        "B": {
+          "address": "0x6178957f5DB24d144363e01501f46Dd425149B27",
+          "targetState": "unregistered",
+          "scheduledOpId": "0x16eb7769ef1022d867cedcd112ff878e56b41d9173140a732de30ce105c36395",
+          "scheduleTxHash": "0x562a9ad22f62ab0609fadb2f7dce9131619c5ce544aec36378a429ae809b4dff",
+          "scheduleBlockNumber": 341258047,
+          "salt": "0xd1fe8090ed93b219442dec6ec396e826ae8e3df13685643f19a341785c1ff82b",
+          "earliestExecutionTime": "2026-12-29T15:43:29.000Z"
+        },
+        "C": {
+          "address": "0x05FbdD8c493886F176045a2Ee4350ac8D3E53f17",
+          "targetState": "inactive"
+        },
+        "registerTxHash": "0x583acb0a4b9ef693d46643df04f0432f9eee97013259a0112bc8f7369ab087d3",
+        "registerBlockNumber": 341257807,
+        "deactivateCharityCTxHash": "0x8d9d81aead8fabba98ae2e6242a2354f9f58a909da5a41ff32c9935cbdb87e66",
+        "deactivateCharityCBlockNumber": 341257810,
+        "transferOwnershipTxHash": "0x98fef1257549664d3f75700232e5fb4c5b0fd47e2c567f2fe02d5c0932f49ac5",
+        "transferOwnershipBlockNumber": 341257812
+      },
+      "mintTxs": {
+        "MockERC20": {
+          "txHash": "0x326931a3a3d383321bad3b9bfafd459d246039ff6b9c5c19ff4c74270f0dda81",
+          "blockNumber": 341257821,
+          "to": "0x7f68F83fF32294d0DD5ec2219B687ea54aC3a048",
+          "amountWei": "100000000000000000000000"
+        },
+        "MockERC20Decimals": {
+          "txHash": "0x56fd798bdf68769daeede709ce41ced52b709169d3363557c939b34ebffc0021",
+          "blockNumber": 341257843,
+          "to": "0x7f68F83fF32294d0DD5ec2219B687ea54aC3a048",
+          "amountWei": "100000000000"
+        }
+      },
+      "tokenConfig": [
+        {
+          "key": "MOCK18",
+          "label": "18-decimal mock (GIVE)",
+          "token": "0x0A8e1c42837b7FE08b01979838D64f76833d1E8B",
+          "decimals": 18,
+          "enabled": true,
+          "perTxCapWei": "500000000000000000000",
+          "dailyCapWei": "2500000000000000000000",
+          "minDonationWei": "1000000000000000"
+        },
+        {
+          "key": "MOCK6",
+          "label": "6-decimal mock (tUSDC)",
+          "token": "0x9de2F899BCF2C8292075E7113A7AE26Fbf8Ba308",
+          "decimals": 6,
+          "enabled": true,
+          "perTxCapWei": "500000000",
+          "dailyCapWei": "2500000000",
+          "minDonationWei": "1000000"
+        },
+        {
+          "key": "NATIVE",
+          "label": "Native coin (address(0))",
+          "token": "0x0000000000000000000000000000000000000000",
+          "decimals": 18,
+          "enabled": true,
+          "perTxCapWei": "10000000000000000",
+          "dailyCapWei": "50000000000000000",
+          "minDonationWei": "1000000000000000"
+        }
+      ],
+      "gasUsed": {
+        "steps": {
+          "mock18Deploy": "622500",
+          "mock6Deploy": "630393",
+          "timelockDeploy": "1641968",
+          "registryDeploy": "466395",
+          "registerCharities": "73580",
+          "deactivateCharityC": "30969",
+          "transferRegistryOwnership": "28653",
+          "donationV3Deploy": "2678669",
+          "mintMock18": "70720",
+          "mintMock6": "70672"
+        },
+        "total": "6314519"
+      },
+      "updatedAt": "2026-12-26T15:43:33.335Z"
     }
   }
 }
