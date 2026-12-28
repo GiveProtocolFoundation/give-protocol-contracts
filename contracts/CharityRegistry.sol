@@ -32,8 +32,16 @@ contract CharityRegistry is Ownable {
 
     error CharityNotRegistered(address charity);
     error CharityNotActive(address charity);
+    error RenounceDisabled();
 
     constructor(address initialOwner) Ownable(initialOwner) {}
+
+    /**
+     * @dev Disabled: without an owner no charity could ever be added or deactivated again.
+     */
+    function renounceOwnership() public view override onlyOwner {
+        revert RenounceDisabled();
+    }
 
     /**
      * @dev Register a single charity.

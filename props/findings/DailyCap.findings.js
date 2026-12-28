@@ -1,12 +1,10 @@
 // ============================================================================================
-//  GIV-1045 · OPEN FINDINGS — THESE TESTS ARE EXPECTED TO FAIL UNTIL A DECISION IS MADE.
+//  GIV-1045 · ACCEPTED FINDING F1. THESE TESTS ARE EXPECTED TO FAIL.
 //  Run with: npm run test:props:findings     (NOT part of `npm test` or `npm run test:props`)
 //
 //  They assert the strict form of task property 4 ("the cumulative principal in ANY rolling
-//  24h window never exceeds dailyCap"). DonationV3 is frozen; no contract change has been made.
-//  Each finding needs an explicit decision from the project owner: fix (contract change +
-//  re-audit of DonationV3) or accept (and correct the "rolling 24h" wording in
-//  docs/V2_AUDIT_SCOPE.md §1/§3 and the NatSpec). See docs/audit-prep/V2_FUZZ_REPORT.md §Findings.
+//  24h window never exceeds dailyCap"). The owner accepted the fixed-window behaviour on
+//  2026-12-28 and the NatSpec and docs/V2_AUDIT_SCOPE.md describe it.
 // ============================================================================================
 
 const fc = require("fast-check");
@@ -35,7 +33,7 @@ describe("GIV-1045 FINDINGS (expected to FAIL) · DonationV3 daily cap", functio
     await fx.donation.connect(fx.donors[0])["processDonation(address,address,uint256,uint256)"](fx.charities[0].address, fx.addr.T18, amount, 0n);
   }
 
-  it("FINDING F1 [OPEN]: the '24h window' is a fixed bucket, so ~2× dailyCap can settle within seconds across a bucket boundary", async function () {
+  it("FINDING F1 [ACCEPTED]: the '24h window' is a fixed bucket, so ~2× dailyCap can settle within seconds across a bucket boundary", async function () {
     const t0 = (await H.latestTs()) + 10n;
     await donateAt(t0, 10n ** 15n); // opens the bucket at t0 with the minimum
     // fill the rest of bucket 1 one second before it expires
@@ -53,22 +51,7 @@ describe("GIV-1045 FINDINGS (expected to FAIL) · DonationV3 daily cap", functio
     expect(inWindow, "principal settled inside one sliding 24h window").to.be.at.most(DAILY);
   });
 
-  it("FINDING F2 [OPEN]: any owner setTokenConfig/setTokenConfigs call on an enabled token zeroes dailyVolume, granting a fresh dailyCap mid-window", async function () {
-    const t0 = (await H.latestTs()) + 10n;
-    for (let i = 0n; i < 5n; i++) await donateAt(t0 + i, PER_TX); // cap reached
-    const cfg = await fx.donation.tokenConfigs(fx.addr.T18);
-    expect(cfg.dailyVolume).to.equal(DAILY);
-    // owner (timelock) re-applies the SAME parameters — e.g. as part of an unrelated batch update
-    await H.setNextTs(t0 + 10n);
-    await fx.donation.connect(fx.gov).setTokenConfig(fx.addr.T18, true, PER_TX, DAILY, 10n ** 15n);
-    const after = await fx.donation.tokenConfigs(fx.addr.T18);
-    console.log(`      dailyVolume after identical re-config: ${after.dailyVolume} (was ${cfg.dailyVolume}); windowStart ${after.dailyWindowStart}`);
-    // STRICT property 4: a further donation in the same 24h must still be refused
-    const res = await H.send(fx.donation, fx.donors[0], "processDonation(address,address,uint256,uint256)", [fx.charities[0].address, fx.addr.T18, PER_TX, 0n]);
-    expect(res.ok, "donation beyond dailyCap in the same 24h after an identical re-config").to.equal(false);
-  });
-
-  it("FINDING F1 [OPEN] (fuzzer form): fast-check finds and shrinks a sliding-window overrun", async function () {
+  it("FINDING F1 [ACCEPTED] (fuzzer form): fast-check finds and shrinks a sliding-window overrun", async function () {
     let counter = null;
     try {
       await fc.assert(

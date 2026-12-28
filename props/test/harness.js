@@ -127,6 +127,7 @@ async function deployFixture() {
   const donation = await D.deploy(
     treasuries[0].address,
     gov.address,
+    gov.address, // pauser
     await registry.getAddress(),
     [await t18.getAddress(), await t6.getAddress(), ethers.ZeroAddress],
     [toTuple(cfg.T18), toTuple(cfg.T6), toTuple(cfg.NATIVE)],

@@ -252,7 +252,7 @@ async function main() {
   }
 
   // Admin key (MVP-SEC-04 Option A hardware wallet; or multisig post-MVP) for
-  // timelock proposer/executor/canceller and direct DonationV3 ownership
+  // timelock proposer/executor/canceller and DonationV3 pauser
   // (defaults to deployer for testnets).
   const adminAddress =
     process.env.ADMIN_ADDRESS || process.env.MULTISIG_ADDRESS || deployer.address;
@@ -373,14 +373,14 @@ async function main() {
   );
   console.log(`     [OK] Ownership transferred to: ${timelocks.fundHolding72h}`);
 
-  // 5b. Deploy DonationV3 (non-upgradeable V2 donation contract, owned directly
-  // by the Option A hardware-wallet admin key per MVP-SEC-04 so pause()/unpause()
-  // execute immediately during an incident while CharityRegistry stays behind
-  // the 72h timelock).
+  // 5b. Deploy DonationV3 (non-upgradeable V2 donation contract, owned by
+  // the 72h timelock, with the Option A hardware-wallet admin key as pauser per
+  // MVP-SEC-04 so pause()/unpause() execute immediately during an incident).
   console.log("\n[5b/10] Deploying DonationV3 (non-upgradeable, wired to CharityRegistry)...");
   const DonationV3 = await hre.ethers.getContractFactory("DonationV3");
   const donationV3 = await DonationV3.deploy(
     treasuryAddress,
+    timelocks.fundHolding72h,
     adminAddress,
     contracts.CharityRegistry.address,
     stage1.tokens,
@@ -388,10 +388,15 @@ async function main() {
   );
   await donationV3.waitForDeployment();
   const v3Owner = await donationV3.owner();
-  if (v3Owner !== adminAddress) {
-    throw new Error(`Post-deploy assertion failed: DonationV3 owner is ${v3Owner}, expected ${adminAddress}`);
+  if (v3Owner !== timelocks.fundHolding72h) {
+    throw new Error(`Post-deploy assertion failed: DonationV3 owner is ${v3Owner}, expected ${timelocks.fundHolding72h}`);
   }
-  console.log(`     [ASSERT] DonationV3.owner() == ${v3Owner} (Option A admin key)`);
+  console.log(`     [ASSERT] DonationV3.owner() == ${v3Owner} (72h timelock)`);
+  const v3Pauser = await donationV3.pauser();
+  if (v3Pauser !== adminAddress) {
+    throw new Error(`Post-deploy assertion failed: DonationV3 pauser is ${v3Pauser}, expected ${adminAddress}`);
+  }
+  console.log(`     [ASSERT] DonationV3.pauser() == ${v3Pauser} (Option A admin key)`);
   const v3Fee = await donationV3.platformFeeRate();
   if (v3Fee !== 50n) {
     throw new Error(`Post-deploy assertion failed: DonationV3 platformFeeRate is ${v3Fee}, expected 50`);
@@ -399,7 +404,8 @@ async function main() {
   console.log(`     [ASSERT] DonationV3.platformFeeRate() == ${v3Fee} (50 bps = 0.5%)`);
   contracts.DonationV3 = { address: await donationV3.getAddress() };
   console.log(`[OK] DonationV3: ${contracts.DonationV3.address}`);
-  console.log(`     Owner: ${adminAddress} (Option A admin key — instant pause/unpause)`);
+  console.log(`     Owner: ${timelocks.fundHolding72h} (72h timelock)`);
+  console.log(`     Pauser: ${adminAddress} (Option A admin key, instant pause/unpause)`);
   console.log(`     Stage-1 allowlist: ${stage1.tokens.length} token(s)`);
   console.log(`     CharityRegistry: ${contracts.CharityRegistry.address}`);
 
@@ -638,6 +644,7 @@ async function main() {
     // Verify DonationV3 (non-upgradeable)
     await verifyContract(contracts.DonationV3.address, [
       treasuryAddress,
+      timelocks.fundHolding72h,
       adminAddress,
       contracts.CharityRegistry.address,
       stage1.tokens,

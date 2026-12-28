@@ -22,6 +22,7 @@ contract DonationV3Invariants is Base {
     address internal gov;
     address[3] internal donors;
     address[2] internal treasuries;
+    address[2] internal pausers;
     address[3] internal charities;
 
     function setUp() public virtual {
@@ -29,6 +30,7 @@ contract DonationV3Invariants is Base {
         gov = _actor("gov(timelock)", 0xA11CE);
         donors = [_actor("donor0", 0xD0), _actor("donor1", 0xD1), _actor("donor2-poor", 0xD2)];
         treasuries = [_actor("treasury0", 0x7E0), _actor("treasury1", 0x7E1)];
+        pausers = [_actor("pauser0", 0xBA0), _actor("pauser1", 0xBA1)];
         charities = [_actor("charityActive", 0xC0), _actor("charityDeactivated", 0xC1), _actor("charityUnregistered", 0xC2)];
         address outsider = _actor("outsider", 0x0B5);
 
@@ -55,7 +57,7 @@ contract DonationV3Invariants is Base {
         toks[1] = address(t6);
         toks[2] = address(0);
         for (uint256 i = 0; i < 3; i++) cfgs[i] = DonationV3.TokenConfig(true, cfg[i][0], cfg[i][1], 0, 0, cfg[i][2]);
-        d = new DonationV3(treasuries[0], gov, address(reg), toks, cfgs);
+        d = new DonationV3(treasuries[0], gov, pausers[0], address(reg), toks, cfgs);
 
         for (uint256 i = 0; i < 3; i++) {
             bool poor = i == 2;
@@ -71,7 +73,7 @@ contract DonationV3Invariants is Base {
             vm.deal(donors[i], 1e24);
         }
 
-        h = new DonationHandler(d, reg, gov, donors, treasuries, charities, outsider, [address(t18), address(t6), address(0), address(tu)], cfg);
+        h = new DonationHandler(d, reg, gov, pausers, donors, treasuries, charities, outsider, [address(t18), address(t6), address(0), address(tu)], cfg);
     }
 
     function targetContracts() public view returns (address[] memory t) {
@@ -81,7 +83,7 @@ contract DonationV3Invariants is Base {
 
     /// @dev Repeated selectors weight the random choice towards donations.
     function targetSelectors() public view returns (FuzzSelector[] memory s) {
-        bytes4[] memory sel = new bytes4[](16);
+        bytes4[] memory sel = new bytes4[](18);
         sel[0] = DonationHandler.donateERC20.selector;
         sel[1] = DonationHandler.donateERC20.selector;
         sel[2] = DonationHandler.donateERC20.selector;
@@ -98,6 +100,8 @@ contract DonationV3Invariants is Base {
         sel[13] = DonationHandler.regOp.selector;
         sel[14] = DonationHandler.nonOwnerAdmin.selector;
         sel[15] = DonationHandler.ownerRepointRegistry.selector;
+        sel[16] = DonationHandler.setPauser.selector;
+        sel[17] = DonationHandler.ownerRenounce.selector;
         s = new FuzzSelector[](1);
         s[0] = FuzzSelector(address(h), sel);
     }
@@ -139,7 +143,8 @@ contract DonationV3Invariants is Base {
             (bool enM, uint256 perTxM, uint256 dailyM, uint256 minM, uint256 startM, uint256 volM) = h.m(i);
             require(en == enM && perTx == perTxM && daily == dailyM && min == minM, "P4: token config drift");
             require(start == startM && vol == volM, "P4: window state drift");
-            require(vol <= daily, "P4: dailyVolume above dailyCap");
+            // The owner may lower dailyCap below the volume already used in the open window; no
+            // further donation can settle then. The handler checks vol <= daily on every success.
             if (en) require(perTx > 0 && daily >= perTx && min > 0, "P4: invalid enabled config");
         }
         _noViolations("P4");
@@ -162,6 +167,7 @@ contract DonationV3Invariants is Base {
     function invariant_P6_pause_and_owner_only() public view {
         require(d.owner() == gov && reg.owner() == gov, "P6: owner changed");
         require(d.paused() == h.mPaused(), "P6: paused drift");
+        require(d.pauser() == h.mPauser(), "P6: pauser drift");
         require(d.giveProtocolTreasury() == h.mTreasury(), "P6: treasury drift");
         require(address(d.charityRegistry()) == address(reg), "P6: registry re-pointed");
         _noViolations("P6");

@@ -1120,9 +1120,10 @@ async function deployV2(hre, options = {}) {
     donationV3 = donationV3Factory.attach(record.contracts.DonationV3.address);
     console.log(`[7/8] DonationV3 already deployed: ${record.contracts.DonationV3.address}`);
   } else {
-    console.log("\n[7/8] Deploying DonationV3 (non-upgradeable, admin = direct owner)...");
+    console.log("\n[7/8] Deploying DonationV3 (non-upgradeable, owner = 72h timelock, pauser = admin)...");
     const constructorArgs = [
       roles.treasury,
+      timelockAddr,
       roles.admin,
       record.contracts.CharityRegistry.address,
       tokenConfigResolved.tokens,
@@ -1141,7 +1142,8 @@ async function deployV2(hre, options = {}) {
       address: res.address,
       deployTxHash: res.deployTxHash,
       deployBlockNumber: res.deployBlockNumber,
-      owner: roles.admin,
+      owner: timelockAddr,
+      pauser: roles.admin,
       treasury: roles.treasury,
       charityRegistry: record.contracts.CharityRegistry.address,
     };
@@ -1152,11 +1154,15 @@ async function deployV2(hre, options = {}) {
 
   // Assert core DonationV3 state before minting.
   const v3Owner = await donationV3.owner();
+  const v3Pauser = await donationV3.pauser();
   const v3Treasury = await donationV3.giveProtocolTreasury();
   const v3Registry = await donationV3.charityRegistry();
   const v3Fee = await donationV3.platformFeeRate();
-  if (v3Owner.toLowerCase() !== roles.admin.toLowerCase()) {
-    throw new Error(`DonationV3.owner() mismatch: got ${v3Owner}, expected ${roles.admin}`);
+  if (v3Owner.toLowerCase() !== timelockAddr.toLowerCase()) {
+    throw new Error(`DonationV3.owner() mismatch: got ${v3Owner}, expected ${timelockAddr}`);
+  }
+  if (v3Pauser.toLowerCase() !== roles.admin.toLowerCase()) {
+    throw new Error(`DonationV3.pauser() mismatch: got ${v3Pauser}, expected ${roles.admin}`);
   }
   if (v3Treasury.toLowerCase() !== roles.treasury.toLowerCase()) {
     throw new Error(`DonationV3.giveProtocolTreasury() mismatch: got ${v3Treasury}, expected ${roles.treasury}`);
@@ -1231,8 +1237,11 @@ async function deployV2(hre, options = {}) {
   if ((await registry.owner()).toLowerCase() !== timelockAddr.toLowerCase()) {
     throw new Error("Final assertion failed: CharityRegistry is not owned by the 72h timelock.");
   }
-  if ((await donationV3.owner()).toLowerCase() !== roles.admin.toLowerCase()) {
-    throw new Error("Final assertion failed: DonationV3 is not owned by admin.");
+  if ((await donationV3.owner()).toLowerCase() !== timelockAddr.toLowerCase()) {
+    throw new Error("Final assertion failed: DonationV3 is not owned by the 72h timelock.");
+  }
+  if ((await donationV3.pauser()).toLowerCase() !== roles.admin.toLowerCase()) {
+    throw new Error("Final assertion failed: DonationV3 pauser is not admin.");
   }
   if ((await donationV3.platformFeeRate()) !== EXPECTED_FEE_RATE) {
     throw new Error("Final assertion failed: DonationV3 platformFeeRate != 50.");

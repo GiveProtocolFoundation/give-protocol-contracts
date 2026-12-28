@@ -77,9 +77,11 @@ flowchart TD
 
 ### DonationV3.sol (V2 Non-Upgradeable Donation Contract)
 
-Frozen, non-upgradeable V2 direct donation contract (Board-closed Option A, [docs/V2_AUDIT_SCOPE.md](docs/V2_AUDIT_SCOPE.md)). Consumes the standalone `CharityRegistry` (`MVP-SEC-05`), emits the `bytes32 indexed causeId` cause/program identifier in `DonationProcessed` and stores it in on-chain tax receipts (`MVP-DON-04`), enforces the deny-by-default per-token allowlist and Stage-1 per-tx (`500` token units) and rolling-24h (`2,500` token units) caps (`MVP-SEC-02`; USD-equivalent at config time), and initializes `platformFeeRate = 50` (0.5%) with an on-chain post-init invariant check and post-deploy verification (`MVP-DON-02`). The deploy script initializes the chain's Stage-1 allowlist/caps in the constructor (`scripts/stage1-token-config.cjs`) and refuses to deploy a chain with no reviewed config.
+Frozen, non-upgradeable V2 direct donation contract (Board-closed Option A, [docs/V2_AUDIT_SCOPE.md](docs/V2_AUDIT_SCOPE.md)). Consumes the standalone `CharityRegistry` (`MVP-SEC-05`), emits the `bytes32 indexed causeId` cause/program identifier in `DonationProcessed` and stores it in on-chain tax receipts (`MVP-DON-04`), enforces the deny-by-default per-token allowlist and Stage-1 per-tx (`500` token units) and fixed 24h-window (`2,500` token units) caps (`MVP-SEC-02`; USD-equivalent at config time), and initializes `platformFeeRate = 50` (0.5%) with an on-chain post-init invariant check and post-deploy verification (`MVP-DON-02`). The deploy script initializes the chain's Stage-1 allowlist/caps in the constructor (`scripts/stage1-token-config.cjs`) and refuses to deploy a chain with no reviewed config.
 
-**Key methods:** `processDonation(charity, token, charityAmount, platformTip, causeId)`, `donateNative(charity, platformTip, causeId)`, `setTokenConfig()`, `setTokenConfigs()`, `setCharityRegistry()`
+**Key methods:** `processDonation(charity, token, charityAmount, platformTip, causeId)`, `donateNative(charity, platformTip, causeId)`, `setTokenConfig()`, `setTokenConfigs()`, `setCharityRegistry()`, `pause()`, `unpause()`, `setPauser()`
+
+**Governance:** owned by the 72-hour `TimelockController`. A separate `pauser` (the admin key) can pause and unpause at once and has no other power. `renounceOwnership()` is disabled.
 
 ### CharityRegistry.sol
 

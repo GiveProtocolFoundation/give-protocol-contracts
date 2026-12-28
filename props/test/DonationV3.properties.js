@@ -506,7 +506,7 @@ async function stepAdmin(a, idx) {
   switch (a.t) {
     case "pause":
     case "unpause": {
-      if (!isOwner) pred = ownable(caller);
+      if (!isOwner) pred = H.err(`NotPauser(${caller.address})`);
       else if (a.t === "pause" && m.paused) pred = H.err("EnforcedPause()");
       else if (a.t === "unpause" && !m.paused) pred = H.err("ExpectedPause()");
       else pred = { ok: true };
@@ -525,7 +525,7 @@ async function stepAdmin(a, idx) {
         pred = e ? H.err(e) : { ok: true };
       }
       apply = () => {
-        toks.forEach((t, i) => { m.tok[t] = { ...cfgs[i], windowStart: 0n, volume: 0n }; });
+        toks.forEach((t, i) => { m.tok[t] = { ...m.tok[t], ...cfgs[i] }; });
       };
       if (a.form === "single") {
         const c = cfgs[0];

@@ -43,6 +43,7 @@ describe("DonationV3 (Non-Upgradeable V2 Donation Contract)", () => {
     donation = await DonationV3.deploy(
       treasury.address,
       owner.address,
+      owner.address,
       await registry.getAddress(),
       [tokenAddr, ethers.ZeroAddress],
       [
@@ -98,6 +99,7 @@ describe("DonationV3 (Non-Upgradeable V2 Donation Contract)", () => {
         DonationV3.deploy(
           ethers.ZeroAddress,
           owner.address,
+          owner.address,
           await registry.getAddress(),
           [],
           [],
@@ -111,6 +113,7 @@ describe("DonationV3 (Non-Upgradeable V2 Donation Contract)", () => {
         DonationV3.deploy(
           treasury.address,
           ethers.ZeroAddress,
+          owner.address,
           await registry.getAddress(),
           [],
           [],
@@ -124,6 +127,7 @@ describe("DonationV3 (Non-Upgradeable V2 Donation Contract)", () => {
         DonationV3.deploy(
           treasury.address,
           owner.address,
+          owner.address,
           await registry.getAddress(),
           [await token.getAddress()],
           [],
@@ -135,6 +139,7 @@ describe("DonationV3 (Non-Upgradeable V2 Donation Contract)", () => {
       const DonationV3 = await ethers.getContractFactory("DonationV3");
       const unwired = await DonationV3.deploy(
         treasury.address,
+        owner.address,
         owner.address,
         ethers.ZeroAddress,
         [],
@@ -497,6 +502,7 @@ describe("DonationV3 (Non-Upgradeable V2 Donation Contract)", () => {
       const secondDonationV3 = await DonationV3.deploy(
         treasury.address,
         owner.address,
+        owner.address,
         await registry.getAddress(),
         [tokenAddr],
         [
@@ -782,10 +788,52 @@ describe("DonationV3 (Non-Upgradeable V2 Donation Contract)", () => {
       expect(await donation.giveProtocolTreasury()).to.equal(nonOwner.address);
     });
 
-    it("Should pause and unpause donation flows (onlyOwner)", async () => {
+    it("Should keep the 24h window and used volume when a token is reconfigured (F2)", async () => {
+      const tokenAddr = await token.getAddress();
+      await token.connect(donor).approve(await donation.getAddress(), STAGE1_DAILY_CAP * 2n);
+      const donate = () =>
+        donation.connect(donor)["processDonation(address,address,uint256,uint256)"](
+          charity.address,
+          tokenAddr,
+          STAGE1_PER_TX_CAP,
+          0n,
+        );
+      for (let i = 0n; i < STAGE1_DAILY_CAP / STAGE1_PER_TX_CAP; i++) {
+        await donate();
+      }
+      const before = await donation.tokenConfigs(tokenAddr);
+
+      // Same values, then disable and re-enable: neither grants a fresh allowance.
+      await donation.setTokenConfig(tokenAddr, true, STAGE1_PER_TX_CAP, STAGE1_DAILY_CAP, STAGE1_MIN_DONATION);
+      await donation.setTokenConfig(tokenAddr, false, 0n, 0n, 0n);
+      await donation.setTokenConfig(tokenAddr, true, STAGE1_PER_TX_CAP, STAGE1_DAILY_CAP, STAGE1_MIN_DONATION);
+      const after = await donation.tokenConfigs(tokenAddr);
+      expect(after.dailyWindowStart).to.equal(before.dailyWindowStart);
+      expect(after.dailyVolume).to.equal(STAGE1_DAILY_CAP);
+      await expect(donate()).to.be.revertedWithCustomError(donation, "ExceedsDailyCap");
+    });
+
+    it("Should let only the owner replace the pauser, and reject a zero pauser", async () => {
+      await expect(donation.connect(nonOwner).setPauser(nonOwner.address))
+        .to.be.revertedWithCustomError(donation, "OwnableUnauthorizedAccount");
+      await expect(donation.setPauser(ethers.ZeroAddress)).to.be.revertedWith("Invalid pauser address");
+      await expect(donation.setPauser(nonOwner.address))
+        .to.emit(donation, "PauserUpdated")
+        .withArgs(owner.address, nonOwner.address);
+      await expect(donation.pause()).to.be.revertedWithCustomError(donation, "NotPauser");
+      await donation.connect(nonOwner).pause();
+      expect(await donation.paused()).to.equal(true);
+    });
+
+    it("Should refuse renounceOwnership, even from the owner (O1)", async () => {
+      await expect(donation.renounceOwnership()).to.be.revertedWithCustomError(donation, "RenounceDisabled");
+      expect(await donation.owner()).to.equal(owner.address);
+    });
+
+    it("Should pause and unpause donation flows (onlyPauser)", async () => {
       await expect(donation.connect(nonOwner).pause()).to.be.revertedWithCustomError(
         donation,
-        "OwnableUnauthorizedAccount",
+        "NotPauser",
       );
 
       await donation.pause();

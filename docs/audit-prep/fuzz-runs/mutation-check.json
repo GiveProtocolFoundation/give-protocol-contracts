@@ -28,12 +28,12 @@
     "[P1] charity did not receive netToCharity"
    ],
    "shrunkSequences": [
-    "40->2",
+    "22->2",
     "1->1",
     "1->1",
-    "40->2"
+    "22->2"
    ],
-   "seconds": 5
+   "seconds": 8
   },
   {
    "id": "M2",
@@ -53,12 +53,12 @@
     "[MODEL] revert data differs from model"
    ],
    "shrunkSequences": [
-    "63->1",
-    "46->1",
-    "46->1",
-    "63->1"
+    "22->1",
+    "49->1",
+    "49->1",
+    "22->1"
    ],
-   "seconds": 4
+   "seconds": 7
   },
   {
    "id": "M3",
@@ -68,23 +68,18 @@
    "status": "KILLED",
    "failedTests": [
     "invariant_MODEL_exact_outcomes",
-    "invariant_P1_conservation_and_zero_residual",
-    "invariant_P3_deny_by_default",
-    "invariant_P4_caps_and_minimum",
     "invariant_all_labels_clean"
    ],
    "reasons": [
-    "P1: totalReceived drift",
-    "P4: window state drift",
     "[MODEL] revert data differs from model"
    ],
    "shrunkSequences": [
     "14->1",
-    "49->2",
-    "49->3",
-    "49->2"
+    "14->1",
+    "14->1",
+    "14->1"
    ],
-   "seconds": 5
+   "seconds": 7
   },
   {
    "id": "M3b",
@@ -102,16 +97,15 @@
    "reasons": [
     "P1: totalReceived drift",
     "P4: window state drift",
-    "[MODEL] revert data differs from model",
-    "[P3] donation with disabled/unconfigured token succeeded"
+    "[MODEL] revert data differs from model"
    ],
    "shrunkSequences": [
     "14->1",
-    "94->2",
-    "42->1",
-    "42->1"
+    "211->2",
+    "142->2",
+    "142->1"
    ],
-   "seconds": 5
+   "seconds": 7
   },
   {
    "id": "M4",
@@ -121,22 +115,20 @@
    "status": "KILLED",
    "failedTests": [
     "invariant_MODEL_exact_outcomes",
-    "invariant_P1_conservation_and_zero_residual",
     "invariant_P4_caps_and_minimum",
     "invariant_all_labels_clean"
    ],
    "reasons": [
-    "P1: totalReceived drift",
     "P4: window state drift",
     "[MODEL] expected success but call reverted"
    ],
    "shrunkSequences": [
-    "33->4",
-    "74->6",
-    "202->4",
-    "33->4"
+    "53->4",
+    "109->4",
+    "53->4",
+    "53->4"
    ],
-   "seconds": 5
+   "seconds": 8
   },
   {
    "id": "M5",
@@ -167,7 +159,7 @@
     "1->1",
     "1->1"
    ],
-   "seconds": 4
+   "seconds": 7
   },
   {
    "id": "M6",
@@ -189,7 +181,7 @@
     "8->1",
     "8->1"
    ],
-   "seconds": 4
+   "seconds": 9
   },
   {
    "id": "M7",
@@ -207,15 +199,16 @@
    "reasons": [
     "P1: totalReceived drift",
     "P4: window state drift",
-    "[MODEL] revert data differs from model"
+    "[MODEL] revert data differs from model",
+    "[P6] donation succeeded while paused"
    ],
    "shrunkSequences": [
     "24->3",
-    "73->2",
-    "73->2",
-    "73->3"
+    "6->2",
+    "6->2",
+    "6->2"
    ],
-   "seconds": 5
+   "seconds": 7
   },
   {
    "id": "M8",
@@ -236,7 +229,7 @@
     "1->1",
     "1->1"
    ],
-   "seconds": 5
+   "seconds": 8
   },
   {
    "id": "M9",
@@ -262,7 +255,7 @@
     "19->2",
     "19->2"
    ],
-   "seconds": 4
+   "seconds": 7
   },
   {
    "id": "M10",
@@ -272,6 +265,7 @@
    "status": "KILLED",
    "failedTests": [
     "invariant_MODEL_exact_outcomes",
+    "invariant_P1_conservation_and_zero_residual",
     "invariant_P3_deny_by_default",
     "invariant_P4_caps_and_minimum",
     "invariant_P6_pause_and_owner_only",
@@ -280,19 +274,20 @@
     "testFuzz_P8a_reentrantToken"
    ],
    "reasons": [
+    "P1: totalReceived drift",
     "P3: TU allowlist state drift",
     "P4: token config drift",
-    "P6: non-owner call succeeded; counterexample: calldata=0x8c522ca2000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 args=[0x0000000000000000000000000000000000000000, 255, 0x0000000000000000000000000000000000000000, 0, 0, 0, false]",
+    "P6: non-owner call succeeded; counterexample: calldata=0x8c522ca20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 args=[0x0000000000000000000000000000000000000000, 64, 0x0000000000000000000000000000000000000000, 0, 0, 0, false]",
     "P8a: re-entry succeeded; counterexample: calldata=0xebf17ebc00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002 args=[0, 2]",
-    "[MODEL] setTokenConfig revert data differs"
+    "[P6] non-owner setTokenConfig succeeded"
    ],
    "shrunkSequences": [
-    "18->1",
-    "16->1",
-    "25->1",
-    "25->2"
+    "71->2",
+    "99->2",
+    "57->1",
+    "62->1"
    ],
-   "seconds": 4
+   "seconds": 8
   },
   {
    "id": "M11",
@@ -305,14 +300,14 @@
     "testFuzz_P6_nonOwnerCannotConfigure"
    ],
    "reasons": [
-    "P6: unexpected revert reason; counterexample: calldata=0x8c522ca20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 args=[0x0000000000000000000000000000000000000000, 11, 0x0000000000000000000000000000000000000000, 0, 0, 0, false]",
+    "P6: unexpected revert reason; counterexample: calldata=0x8c522ca20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 args=[0x0000000000000000000000000000000000000000, 12, 0x0000000000000000000000000000000000000000, 0, 0, 0, false]",
     "[R4/R5] updateCharityStatus"
    ],
    "shrunkSequences": [
     "7->1",
     "7->1"
    ],
-   "seconds": 4
+   "seconds": 5
   },
   {
    "id": "M12",
@@ -334,12 +329,139 @@
     "fee above MAX_FEE_RATE applied; counterexample: calldata=0xfe9a7e6700000000000000000000000000000000000000000000000000000000000001f50000000000000000000000000000000000000000000000000000000000000000 args=[501, 0]"
    ],
    "shrunkSequences": [
-    "105->2",
-    "47->2",
-    "42->1",
-    "42->1"
+    "164->3",
+    "77->2",
+    "66->1",
+    "66->1"
    ],
-   "seconds": 9
+   "seconds": 22
+  },
+  {
+   "id": "M13",
+   "description": "token re-config resets the daily volume (finding F2 reintroduced)",
+   "file": "contracts/DonationV3.sol",
+   "suites": "DonationV3Invariants|DonationV3Adversarial|Governance",
+   "status": "KILLED",
+   "failedTests": [
+    "invariant_MODEL_exact_outcomes",
+    "invariant_P1_conservation_and_zero_residual",
+    "invariant_P4_caps_and_minimum",
+    "invariant_all_labels_clean",
+    "test_F2_reconfigKeepsDailyVolume"
+   ],
+   "reasons": [
+    "F2: re-config reset the daily window",
+    "P1: totalReceived drift",
+    "P4: window state drift",
+    "[MODEL] revert data differs from model"
+   ],
+   "shrunkSequences": [
+    "24->4",
+    "177->3",
+    "58->2",
+    "24->4"
+   ],
+   "seconds": 8
+  },
+  {
+   "id": "M14",
+   "description": "onlyPauser removed from pause",
+   "file": "contracts/DonationV3.sol",
+   "suites": "DonationV3Invariants|DonationV3Adversarial|Governance",
+   "status": "KILLED",
+   "failedTests": [
+    "invariant_MODEL_exact_outcomes",
+    "invariant_P6_pause_and_owner_only",
+    "invariant_all_labels_clean",
+    "testFuzz_P6_nonOwnerCannotConfigure"
+   ],
+   "reasons": [
+    "P6: non-owner call succeeded; counterexample: calldata=0x8c522ca20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 args=[0x0000000000000000000000000000000000000000, 0, 0x0000000000000000000000000000000000000000, 0, 0, 0, false]",
+    "P6: paused drift",
+    "[P6] non-owner pause succeeded"
+   ],
+   "shrunkSequences": [
+    "42->2",
+    "40->1",
+    "40->1",
+    "42->2"
+   ],
+   "seconds": 7
+  },
+  {
+   "id": "M15",
+   "description": "onlyOwner removed from setPauser",
+   "file": "contracts/DonationV3.sol",
+   "suites": "DonationV3Invariants|DonationV3Adversarial|Governance",
+   "status": "KILLED",
+   "failedTests": [
+    "invariant_MODEL_exact_outcomes",
+    "invariant_P6_pause_and_owner_only",
+    "invariant_all_labels_clean",
+    "testFuzz_P6_nonOwnerCannotConfigure"
+   ],
+   "reasons": [
+    "P6: non-owner call succeeded; counterexample: calldata=0x8c522ca200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000be000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 args=[0x0000000000000000000000000000000000000000, 2, 0x000000000000000000000000000000000000bE00, 0, 0, 0, false]",
+    "P6: pauser drift",
+    "[P6] non-owner setPauser succeeded"
+   ],
+   "shrunkSequences": [
+    "56->2",
+    "45->1",
+    "45->1",
+    "56->2"
+   ],
+   "seconds": 7
+  },
+  {
+   "id": "M16",
+   "description": "DonationV3.renounceOwnership works again (observation O1 reintroduced)",
+   "file": "contracts/DonationV3.sol",
+   "suites": "DonationV3Invariants|DonationV3Adversarial|Governance",
+   "status": "KILLED",
+   "failedTests": [
+    "invariant_MODEL_exact_outcomes",
+    "invariant_P6_pause_and_owner_only",
+    "invariant_all_labels_clean",
+    "test_O1_renounceDisabled"
+   ],
+   "reasons": [
+    "O1: ownership renounced",
+    "P6: owner changed",
+    "[P6] renounceOwnership succeeded but model expected revert"
+   ],
+   "shrunkSequences": [
+    "29->2",
+    "27->1",
+    "27->1",
+    "29->2"
+   ],
+   "seconds": 4
+  },
+  {
+   "id": "M17",
+   "description": "CharityRegistry.renounceOwnership works again (observation O1 reintroduced)",
+   "file": "contracts/CharityRegistry.sol",
+   "suites": "DonationV3Invariants|DonationV3Adversarial|Governance",
+   "status": "KILLED",
+   "failedTests": [
+    "invariant_MODEL_exact_outcomes",
+    "invariant_P6_pause_and_owner_only",
+    "invariant_all_labels_clean",
+    "test_O1_renounceDisabled"
+   ],
+   "reasons": [
+    "O1: ownership renounced",
+    "P6: owner changed",
+    "[P6] renounceOwnership succeeded but model expected revert"
+   ],
+   "shrunkSequences": [
+    "47->2",
+    "31->1",
+    "31->1",
+    "47->2"
+   ],
+   "seconds": 3
   }
  ]
 }

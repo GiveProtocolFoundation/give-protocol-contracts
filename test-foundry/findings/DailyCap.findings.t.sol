@@ -2,13 +2,13 @@
 pragma solidity 0.8.22;
 
 // ============================================================================================
-//  GIV-1045 · OPEN FINDINGS — THESE TESTS ARE EXPECTED TO FAIL UNTIL A DECISION IS MADE.
+//  GIV-1045 · ACCEPTED FINDING F1. THESE TESTS ARE EXPECTED TO FAIL.
 //  Run: npm run test:fuzz:findings   (FOUNDRY_PROFILE=findings; excluded from every other run)
 //
 //  They assert the strict form of task property 4: "the cumulative principal in ANY rolling 24h
-//  window never exceeds dailyCap". DonationV3 is frozen and unchanged. Each finding needs an
-//  explicit decision: fix (contract change → re-audit of DonationV3) or accept (and correct the
-//  "rolling 24h" wording in docs/V2_AUDIT_SCOPE.md and the NatSpec).
+//  window never exceeds dailyCap". The owner accepted the fixed-window behaviour on 2026-12-28,
+//  and the NatSpec and docs/V2_AUDIT_SCOPE.md describe it. F2 is fixed; its regression test is
+//  test_F2_* in DonationV3.adversarial.t.sol.
 //  See docs/audit-prep/V2_FUZZ_REPORT.md §Findings.
 // ============================================================================================
 
@@ -25,7 +25,7 @@ contract DailyCapFindings is DonationV3Invariants {
         d.processDonation(charities[0], address(t18), amount, 0);
     }
 
-    /// FINDING F1 [OPEN]: the window is a fixed bucket that opens at the first donation after
+    /// FINDING F1 [ACCEPTED]: the window is a fixed bucket that opens at the first donation after
     /// expiry, so up to ~2× dailyCap settles within seconds across a bucket boundary.
     function test_FINDING_F1_bucketBoundaryAllowsTwiceDailyCap() public {
         uint256 t0 = 1_796_000_000; // realistic chain time: the first donation opens a fresh bucket
@@ -45,22 +45,9 @@ contract DailyCapFindings is DonationV3Invariants {
         require(inWindow <= DAILY, "F1: principal inside one sliding 24h window exceeds dailyCap");
     }
 
-    /// FINDING F2 [OPEN]: _setTokenConfig always writes dailyWindowStart = 0 and dailyVolume = 0,
-    /// so ANY owner (timelock) re-config of a token — even with identical parameters, or as part
-    /// of an unrelated setTokenConfigs batch — grants a fresh dailyCap mid-window.
-    function test_FINDING_F2_reconfigResetsDailyVolume() public {
-        uint256 t0 = 1_796_000_000;
-        for (uint256 i = 0; i < 5; i++) _donate(t0 + i, PER_TX); // cap reached
-        vm.warp(t0 + 10);
-        vm.prank(gov);
-        d.setTokenConfig(address(t18), true, PER_TX, DAILY, 1e15); // identical parameters
-        (, , , , uint256 vol, ) = d.tokenConfigs(address(t18));
-        require(vol == DAILY, "F2: identical re-config zeroed dailyVolume");
-    }
-
-    /// FINDING F1/F2 [OPEN] (invariant form): the handler measures every successful donation
+    /// FINDING F1 [ACCEPTED] (invariant form): the handler measures every successful donation
     /// against a strict sliding 24h sum; the fuzzer finds overruns.
     function invariant_FINDING_strictSlidingWindow() public view {
-        require(h.slidingViolations() == 0, "F1/F2: sliding 24h principal exceeded dailyCap");
+        require(h.slidingViolations() == 0, "F1: sliding 24h principal exceeded dailyCap");
     }
 }

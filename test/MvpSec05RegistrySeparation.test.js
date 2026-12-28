@@ -129,16 +129,20 @@ describe("MVP-SEC-05: Registry Separation & Timelocked Admin Ownership", () => {
     // Deploy DonationV3 Instance #1 pointing at CharityRegistry.
     const v3First = await DonationV3.deploy(
       treasury.address,
+      await timelock72h.getAddress(),
       admin.address,
       registryAddr,
       tokenList,
       tokenConfigs,
     );
     await v3First.waitForDeployment();
+    expect(await v3First.owner()).to.equal(await timelock72h.getAddress());
+    expect(await v3First.pauser()).to.equal(admin.address);
 
     // Deploy DonationV3 Instance #2 (replacement) pointing at the EXACT SAME CharityRegistry.
     const v3Second = await DonationV3.deploy(
       treasury.address,
+      await timelock72h.getAddress(),
       admin.address,
       registryAddr,
       tokenList,
@@ -248,6 +252,7 @@ describe("MVP-SEC-05: Registry Separation & Timelocked Admin Ownership", () => {
     const registryAddr = await registry.getAddress();
     const v3First = await DonationV3.deploy(
       treasury.address,
+      await timelock72h.getAddress(),
       admin.address,
       registryAddr,
       tokenList,
@@ -255,6 +260,7 @@ describe("MVP-SEC-05: Registry Separation & Timelocked Admin Ownership", () => {
     );
     const v3Second = await DonationV3.deploy(
       treasury.address,
+      await timelock72h.getAddress(),
       admin.address,
       registryAddr,
       tokenList,

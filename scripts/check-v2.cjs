@@ -203,15 +203,21 @@ async function checkV2Deployment(hreInstance, record) {
 
   // 4. DonationV3 core config
   const v3Owner = await donationV3.owner();
+  const v3Pauser = await donationV3.pauser();
   const v3Treasury = await donationV3.giveProtocolTreasury();
   const v3Registry = await donationV3.charityRegistry();
   const v3Fee = await donationV3.platformFeeRate();
   const v3Paused = await donationV3.paused();
 
   recordCheck(
-    v3Owner.toLowerCase() === adminLower,
-    "DonationV3.owner() == admin",
-    `got ${v3Owner}, expected ${roles.admin}`,
+    v3Owner.toLowerCase() === timelockLower,
+    "DonationV3.owner() == timelock",
+    `got ${v3Owner}, expected ${timelockAddr}`,
+  );
+  recordCheck(
+    v3Pauser.toLowerCase() === adminLower,
+    "DonationV3.pauser() == admin",
+    `got ${v3Pauser}, expected ${roles.admin}`,
   );
   recordCheck(
     v3Treasury.toLowerCase() === roles.treasury.toLowerCase(),

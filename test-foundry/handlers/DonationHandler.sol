@@ -25,6 +25,7 @@ contract DonationHandler is Base {
     DonationV3 public immutable d;
     CharityRegistry public immutable reg;
     address public immutable gov; // stands in for the 72h TimelockController (owner of both)
+    address[2] public pausers; // pausers[0] at deploy
     address[3] public donors; // donors[2] is under-funded
     address[2] public treasuries;
     address[3] public charities; // 0 active, 1 deactivated, 2 never registered
@@ -46,6 +47,7 @@ contract DonationHandler is Base {
     bool public mFeeChanged;
     bool public mPaused;
     address public mTreasury;
+    address public mPauser;
     mapping(address => bool) public mReg;
     mapping(address => bool) public mActive;
     mapping(address => uint256) public mTotalReceived;
@@ -72,6 +74,7 @@ contract DonationHandler is Base {
         DonationV3 _d,
         CharityRegistry _reg,
         address _gov,
+        address[2] memory _pausers,
         address[3] memory _donors,
         address[2] memory _treasuries,
         address[3] memory _charities,
@@ -82,6 +85,8 @@ contract DonationHandler is Base {
         d = _d;
         reg = _reg;
         gov = _gov;
+        pausers = _pausers;
+        mPauser = _pausers[0];
         donors = _donors;
         treasuries = _treasuries;
         charities = _charities;
@@ -484,9 +489,11 @@ contract DonationHandler is Base {
     }
 
     function setPause(uint8 callerS, bool p) external {
-        address c = _caller(callerS);
+        // Mostly the current pauser; sometimes a replaced or future pauser, the owner or an outsider.
+        uint256 k = callerS % 9;
+        address c = k < 5 ? mPauser : k == 5 ? pausers[0] : k == 6 ? pausers[1] : k == 7 ? gov : outsider;
         bytes memory exp;
-        if (c != gov) exp = _ownable(c);
+        if (c != mPauser) exp = abi.encodeWithSelector(DonationV3.NotPauser.selector, c);
         else if (p && mPaused) exp = _paused();
         else if (!p && !mPaused) exp = abi.encodeWithSelector(Pausable.ExpectedPause.selector);
         vm.prank(c);
@@ -552,7 +559,7 @@ contract DonationHandler is Base {
         (bool ok, bytes memory ret) = address(d).call(cd);
         if (_expect("setTokenConfig", ok, ret, exp, c, "P4")) {
             for (uint256 i = 0; i < n; i++) {
-                m[tis[i]] = TM(cfgs[i].enabled, cfgs[i].perTxCap, cfgs[i].dailyCap, cfgs[i].minDonation, 0, 0);
+                m[tis[i]] = TM(cfgs[i].enabled, cfgs[i].perTxCap, cfgs[i].dailyCap, cfgs[i].minDonation, m[tis[i]].start, m[tis[i]].vol);
             }
         }
     }
@@ -581,6 +588,25 @@ contract DonationHandler is Base {
         vm.prank(c);
         (bool ok, bytes memory ret) = address(d).call(abi.encodeCall(DonationV3.updateTreasury, (to)));
         if (_expect("updateTreasury", ok, ret, exp, c, "MODEL")) mTreasury = to;
+    }
+
+    function setPauser(uint8 callerS, uint8 toS) external {
+        address c = _caller(callerS);
+        address to = toS % 3 == 2 ? address(0) : pausers[toS % 3];
+        bytes memory exp;
+        if (c != gov) exp = _ownable(c);
+        else if (to == address(0)) exp = _error("Invalid pauser address");
+        vm.prank(c);
+        (bool ok, bytes memory ret) = address(d).call(abi.encodeCall(DonationV3.setPauser, (to)));
+        if (_expect("setPauser", ok, ret, exp, c, "P6")) mPauser = to;
+    }
+
+    /// @dev Owner tries to renounce ownership (must always fail on both contracts).
+    function ownerRenounce(bool registry) external {
+        bytes memory exp = abi.encodeWithSelector(DonationV3.RenounceDisabled.selector);
+        vm.prank(gov);
+        (bool ok, bytes memory ret) = (registry ? address(reg) : address(d)).call(abi.encodeCall(Ownable.renounceOwnership, ()));
+        _expect("renounceOwnership", ok, ret, exp, gov, "P6");
     }
 
     function regOp(uint8 callerS, uint8 op, uint8 chS, uint8 ch2S, bool status) external {

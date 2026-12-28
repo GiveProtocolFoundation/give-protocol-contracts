@@ -27,7 +27,7 @@ contract DonationV3Adversarial is Base {
         reg = new CharityRegistry(gov);
         vm.prank(gov);
         reg.registerCharity(charity);
-        d = new DonationV3(treasury, gov, address(reg), new address[](0), new DonationV3.TokenConfig[](0));
+        d = new DonationV3(treasury, gov, gov, address(reg), new address[](0), new DonationV3.TokenConfig[](0));
         vm.prank(gov);
         d.setTokenConfig(address(0), true, 1000 ether, 1e30, 1);
         vm.deal(donor, 1e30);
@@ -158,5 +158,26 @@ contract DonationV3Adversarial is Base {
         vm.prank(donor);
         (bool ok, ) = address(d).call{value: value}("");
         require(!ok && address(d).balance == 0, "direct native accepted");
+    }
+
+    /// Finding F2 (fixed): re-config, including disable and re-enable, keeps the window and volume.
+    function test_F2_reconfigKeepsDailyVolume() public {
+        vm.warp(1_796_000_000);
+        vm.prank(gov);
+        d.setTokenConfig(address(0), true, 5 ether, 10 ether, 1);
+        for (uint256 i = 0; i < 2; i++) {
+            vm.prank(donor);
+            d.donateNative{value: 5 ether}(charity, 0);
+        }
+        vm.warp(block.timestamp + 1 hours);
+        vm.prank(gov);
+        d.setTokenConfig(address(0), false, 0, 0, 0);
+        vm.prank(gov);
+        d.setTokenConfig(address(0), true, 5 ether, 10 ether, 1);
+        (, , , uint256 start, uint256 vol, ) = d.tokenConfigs(address(0));
+        require(start == 1_796_000_000 && vol == 10 ether, "F2: re-config reset the daily window");
+        vm.prank(donor);
+        (bool ok, ) = address(d).call{value: 1}(abi.encodeWithSignature("donateNative(address,uint256)", charity, 0));
+        require(!ok, "F2: donation above dailyCap after re-config");
     }
 }

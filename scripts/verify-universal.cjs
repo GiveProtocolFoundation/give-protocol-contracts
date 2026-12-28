@@ -32,7 +32,7 @@ function flatConstructorArgs(deployment) {
   return {
     MockERC20: ["Give Test Token", "GIVE"],
     CharityRegistry: [timelock72h],
-    DonationV3: [treasury, admin, registry, stage1.tokens, stage1.configs],
+    DonationV3: [treasury, timelock72h, admin, registry, stage1.tokens, stage1.configs],
     DistributionExecutor: [deployment.contracts?.CharityScheduledDistribution?.proxy],
     fundHolding72h: [259200, [multiSig], [multiSig], hre.ethers.ZeroAddress],
     recordKeeping24h: [86400, [multiSig], [multiSig], hre.ethers.ZeroAddress],

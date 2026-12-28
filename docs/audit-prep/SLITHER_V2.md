@@ -4,6 +4,10 @@
 **Code analysed:** `origin/main` @ `fdc7fe1` (no contract changes in this PR).
 **Date:** 2026-12-05.
 
+> **Re-run 2026-12-28** with the same pinned versions, first on `main` @ `5c973ea` and then on the fixed contracts @ `5624ae1`. Both gave the same result: default pass 19 in the repository and 0 in V2 files; second pass 22, with only S1 and S2 in V2 files. The artifacts in `slither/` are from the fixed contracts, so line numbers there differ from the table below.
+>
+> **S1 and S2 were accepted by the owner (Rodrigo) on 2026-12-28.**
+
 ## Tooling
 
 | Item | Version |
@@ -40,8 +44,8 @@ These are the only Slither results on the frozen V2 files. Both are suppressed i
 
 | # | Detector (impact/confidence) | Location | Proposed disposition | Status |
 |---|---|---|---|---|
-| S1 | `timestamp` (Low/Medium) | `DonationV3._checkTokenCaps` L290, `block.timestamp >= cfg.dailyWindowStart + CAP_WINDOW` | **Accepted with reason** (existing): cumulative 24h cap; validator drift of seconds is immaterial. See also fuzz finding F1: the window is a fixed bucket, which is a design question, not a timestamp-manipulation one. | Documented earlier; **needs owner confirmation for ac-3** |
-| S2 | `low-level-calls` (Informational/High) | `DonationV3._donateNative` L531, L537 | **Accepted with reason** (existing): native value cannot use SafeERC20; both return values are checked with `require`. Reentrancy is closed by `nonReentrant` (fuzz P8b). | Documented earlier; **needs owner confirmation for ac-3** |
+| S1 | `timestamp` (Low/Medium) | `DonationV3._checkTokenCaps` L290, `block.timestamp >= cfg.dailyWindowStart + CAP_WINDOW` | **Accepted with reason** (existing): cumulative 24h cap; validator drift of seconds is immaterial. See also fuzz finding F1: the window is a fixed bucket, which is a design question, not a timestamp-manipulation one. | Accepted by the owner, 2026-12-28 |
+| S2 | `low-level-calls` (Informational/High) | `DonationV3._donateNative` L531, L537 | **Accepted with reason** (existing): native value cannot use SafeERC20; both return values are checked with `require`. Reentrancy is closed by `nonReentrant` (fuzz P8b). | Accepted by the owner, 2026-12-28 |
 
 `CharityRegistry.sol` and `GiveTimelockController.sol`: no results in either pass.
 

@@ -7,7 +7,7 @@ Solidity smart contracts for Give Protocol's non-custodial charitable giving. Th
 - **MVP contracts are `DonationV3` and `CharityRegistry`** (the "V2" architecture, board-closed Option A). Both are **non-upgradeable**: no UUPS or proxy, no `Initializable`, no storage gap. A fix is a redeploy plus configuration, not an upgrade. Full scope and audit notes: `docs/V2_AUDIT_SCOPE.md`.
 - **Moonbeam/Moonbase is legacy.** The project originally targeted Moonbeam. It is not a launch chain. `deploy:moonbase` and `deploy:moonbeam` and `deployments/moonbase.json` are historical test infrastructure; do not use them for MVP work.
 - **`DurationDonation` is legacy (V1).** It is an upgradeable (UUPS) contract and is deployed on several chains (see `deployments/addresses.json`). It is not the MVP donation contract. Do not extend it or build new features on it. Changes to it are limited to the upgrade tooling and runbooks (`docs/UPGRADE_RUNBOOK.md`, `docs/LIVE_UPGRADE_RUNBOOK.md`, `scripts/live-upgrade.cjs`) and need Rod's explicit approval.
-- **Do not change `DonationV3.sol` or `CharityRegistry.sol` casually.** They are scoped for external audit, and later changes void audit results. Any change needs a stated reason, a requirement ID, and Rod's approval. The last re-scope was 2026-11-27 (per-token `minDonation`).
+- **Do not change `DonationV3.sol` or `CharityRegistry.sol` casually.** They are scoped for external audit, and later changes void audit results. Any change needs a stated reason, a requirement ID, and Rod's approval. The last re-scope was 2026-12-28 (timelock owner with instant pauser, cap window kept on re-config, renounce disabled).
 
 ## Repository Structure
 
@@ -41,7 +41,7 @@ Mainnet deployments and admin-key actions need Rod's explicit approval; never ru
 In `/contracts/`:
 
 **MVP (in audit scope)**
-- **DonationV3.sol**: direct ERC20 and native donations to the registered charity wallet; 0.5% platform fee (50 bps, invariant-checked); per-token allowlist, per-transaction and rolling 24h caps, per-token minimum; `bytes32 causeId` emitted in `DonationProcessed` (MVP-DON-04).
+- **DonationV3.sol**: direct ERC20 and native donations to the registered charity wallet; 0.5% platform fee (50 bps, invariant-checked); owned by the 72-hour timelock, with a separate instant `pauser` role; per-token allowlist, per-transaction and fixed 24h-window caps, per-token minimum; `bytes32 causeId` emitted in `DonationProcessed` (MVP-DON-04).
 - **CharityRegistry.sol**: standalone registry of verified charity wallets (MVP-SEC-05); owned by the 72-hour `GiveTimelockController`.
 - **GiveTimelockController.sol**: 72-hour timelock used as governance owner.
 
