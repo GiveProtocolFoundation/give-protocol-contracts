@@ -15,15 +15,19 @@ import "./CharityRegistry.sol";
  * Design decisions encoded for external audit (GIV-1036 / GIV-1044):
  * - Non-upgradeable: No UUPS/transparent proxy, no Initializable, no storage gap.
  *   Governance (72h TimelockController) owns admin configuration (`Ownable`), while
- *   code is immutable once deployed.
+ *   code is immutable once deployed. `renounceOwnership` is disabled.
+ * - Instant pause (MVP-SEC-04): a separate `pauser` (the admin key) can pause and unpause
+ *   without delay. It has no other power. Only the owner can replace it.
  * - Separated Registry (MVP-SEC-05): Reads charity registration and active status
  *   from the standalone `CharityRegistry` contract (`charityRegistry` immutable or
  *   set-once reference). Deploying or redeploying `DonationV3` never requires
  *   re-registering charities.
  * - Per-Token Allowlist & Caps (MVP-SEC-02): Deny-by-default (`tokenConfigs[token].enabled == false`).
- *   Enforces per-transaction principal cap (`perTxCap > 0`) and rolling-24h cumulative
- *   principal cap (`dailyCap >= perTxCap`, `CAP_WINDOW = 24 hours`) on `charityAmount`
- *   before any transfer (Stage-1 reference: $500/tx, $2,500/24h).
+ *   Enforces per-transaction principal cap (`perTxCap > 0`) and a cumulative principal cap
+ *   per fixed 24h window (`dailyCap >= perTxCap`, `CAP_WINDOW = 24 hours`) on `charityAmount`
+ *   before any transfer (Stage-1 reference: $500/tx, $2,500/24h). A window opens at the first
+ *   donation after the previous one expires, so up to about 2x `dailyCap` can settle across a
+ *   window boundary. The cap is shared by all donors of a token.
  * - Per-Token Minimum (MVP-SEC-02): Enforces a per-token minimum donation
  *   (`minDonation > 0`) on the GROSS (pre-fee) `charityAmount` before any transfer.
  *   `minDonation` is stored in token units, matching the per-token caps; 6-decimal
@@ -51,8 +55,8 @@ contract DonationV3 is Ownable, ReentrancyGuard, Pausable {
     struct TokenConfig {
         bool enabled;                    // Deny-by-default allowlist gate
         uint256 perTxCap;                // Token units, per-transaction (on charityAmount principal)
-        uint256 dailyCap;                // Token units, rolling 24h (per token per chain)
-        uint256 dailyWindowStart;        // Start timestamp of the current 24h bucket
+        uint256 dailyCap;                // Token units, per fixed 24h window (per token per chain, all donors)
+        uint256 dailyWindowStart;        // Start timestamp of the current 24h window
         uint256 dailyVolume;             // Accumulated principal within the current window
         uint256 minDonation;             // Gross (pre-fee) minimum donation, token units
     }
@@ -65,6 +69,7 @@ contract DonationV3 is Ownable, ReentrancyGuard, Pausable {
 
     // State variables
     address public giveProtocolTreasury;
+    address public pauser; // May pause/unpause without the owner's timelock delay
     CharityRegistry public charityRegistry;
     mapping(address => mapping(address => uint256)) public donations; // donor => charity => amount
     mapping(bytes32 => TaxReceipt) public taxReceipts;
@@ -107,6 +112,7 @@ contract DonationV3 is Ownable, ReentrancyGuard, Pausable {
         uint256 minDonation
     );
     event CharityRegistryWired(address indexed charityRegistry);
+    event PauserUpdated(address indexed oldPauser, address indexed newPauser);
 
     // Errors
     error CharityNotRegistered(address charity);
@@ -118,11 +124,21 @@ contract DonationV3 is Ownable, ReentrancyGuard, Pausable {
     error TokenNotAllowed(address token);
     error ExceedsPerTxCap(address token, uint256 amount, uint256 cap);
     error ExceedsDailyCap(address token, uint256 amount, uint256 dailyVolume, uint256 cap);
+    error NotPauser(address account);
+    error RenounceDisabled();
+
+    modifier onlyPauser() {
+        if (msg.sender != pauser) {
+            revert NotPauser(msg.sender);
+        }
+        _;
+    }
 
     /**
      * @dev Deploy non-upgradeable DonationV3 contract.
      * @param _giveProtocolTreasury Address of Give Protocol treasury receiving fees and tips
      * @param initialOwner Address of the governance owner (e.g., 72h TimelockController)
+     * @param initialPauser Address allowed to pause/unpause immediately (the admin key)
      * @param _charityRegistry Address of the standalone CharityRegistry (may be address(0) and wired once via setCharityRegistry)
      * @param initialTokens Optional initial tokens to configure atomically on deploy
      * @param initialConfigs Matching TokenConfig array for `initialTokens`
@@ -130,6 +146,7 @@ contract DonationV3 is Ownable, ReentrancyGuard, Pausable {
     constructor(
         address _giveProtocolTreasury,
         address initialOwner,
+        address initialPauser,
         address _charityRegistry,
         address[] memory initialTokens,
         TokenConfig[] memory initialConfigs
@@ -140,6 +157,7 @@ contract DonationV3 is Ownable, ReentrancyGuard, Pausable {
         }
 
         giveProtocolTreasury = _giveProtocolTreasury;
+        _setPauser(initialPauser);
 
         if (_charityRegistry != address(0)) {
             charityRegistry = CharityRegistry(_charityRegistry);
@@ -191,6 +209,26 @@ contract DonationV3 is Ownable, ReentrancyGuard, Pausable {
     }
 
     /**
+     * @dev Replace the pauser. onlyOwner (timelock).
+     */
+    function setPauser(address newPauser) external onlyOwner {
+        _setPauser(newPauser);
+    }
+
+    function _setPauser(address newPauser) internal {
+        require(newPauser != address(0), "Invalid pauser address");
+        emit PauserUpdated(pauser, newPauser);
+        pauser = newPauser;
+    }
+
+    /**
+     * @dev Disabled: without an owner the configuration and pauser could never change again.
+     */
+    function renounceOwnership() public view override onlyOwner {
+        revert RenounceDisabled();
+    }
+
+    /**
      * @dev Update platform fee rate
      * @param newFeeRate New fee rate in basis points (50 = 0.5%, max 500 = 5%)
      */
@@ -207,6 +245,8 @@ contract DonationV3 is Ownable, ReentrancyGuard, Pausable {
      * @dev Configure (or disable) a token's allowlist + caps + minimum. onlyOwner (timelock).
      * Use address(0) as `token` for the native asset.
      * Setting enabled=false removes the token from the allowlist.
+     * The current 24h window (start and volume) is kept, so a config change never grants a
+     * fresh `dailyCap` mid-window.
      */
     function setTokenConfig(
         address token,
@@ -251,19 +291,17 @@ contract DonationV3 is Ownable, ReentrancyGuard, Pausable {
                 revert InvalidAmount(minDonation, "Minimum donation must be > 0");
             }
         }
-        tokenConfigs[token] = TokenConfig({
-            enabled: enabled,
-            perTxCap: perTxCap,
-            dailyCap: dailyCap,
-            dailyWindowStart: 0,
-            dailyVolume: 0,
-            minDonation: minDonation
-        });
+        // dailyWindowStart and dailyVolume are deliberately left unchanged.
+        TokenConfig storage cfg = tokenConfigs[token];
+        cfg.enabled = enabled;
+        cfg.perTxCap = perTxCap;
+        cfg.dailyCap = dailyCap;
+        cfg.minDonation = minDonation;
         emit TokenConfigUpdated(token, enabled, perTxCap, dailyCap, minDonation);
     }
 
     /**
-     * @dev Enforce allowlist + per-token gross minimum + per-tx + rolling-24h caps on the principal amount.
+     * @dev Enforce allowlist + per-token gross minimum + per-tx + 24h-window caps on the principal amount.
      * Must run before any transfer (checks-effects-interactions). `amount` is the GROSS
      * (pre-fee) principal; the mandatory fee is derived only after this check passes.
      */
@@ -283,7 +321,7 @@ contract DonationV3 is Ownable, ReentrancyGuard, Pausable {
         if (amount > cfg.perTxCap) {
             revert ExceedsPerTxCap(token, amount, cfg.perTxCap);
         }
-        // Rolling 24h window: comparing against block.timestamp is the intended
+        // Fixed 24h window: comparing against block.timestamp is the intended
         // design (see docs/V2_AUDIT_SCOPE.md "Static-analysis dispositions").
         // Miner drift is seconds and immaterial to a cumulative principal cap.
         // slither-disable-next-line timestamp
@@ -674,16 +712,16 @@ contract DonationV3 is Ownable, ReentrancyGuard, Pausable {
     }
 
     /**
-     * @dev Pause the contract
+     * @dev Pause donations immediately. onlyPauser.
      */
-    function pause() external onlyOwner {
+    function pause() external onlyPauser {
         _pause();
     }
 
     /**
-     * @dev Unpause the contract
+     * @dev Resume donations immediately. onlyPauser.
      */
-    function unpause() external onlyOwner {
+    function unpause() external onlyPauser {
         _unpause();
     }
 }

@@ -7,10 +7,10 @@ const { time } = require("@nomicfoundation/hardhat-network-helpers");
  * MVP-SEC-04 & MVP-CHR-07 Governance, Pause/Unpause, and 72h Registry-Change Hold Tests.
  *
  * Mirrors the Option A production topology configured in scripts/deploy-universal.cjs:
- * - DonationV3 is owned directly by the hardware-wallet admin key (instant pause/unpause).
+ * - DonationV3 is owned by the 72h timelock; the hardware-wallet admin key is only its pauser
+ *   (instant pause/unpause).
  * - CharityRegistry is owned by the 72h GiveTimelockController (un-waivable 72h on-chain hold
  *   for wallet additions, rotations, and status changes; cancellable during the hold window).
- * - Zero Solidity changes to frozen CharityRegistry.sol or DonationV3.sol.
  */
 describe("MVP-SEC-04: Option A Admin Pause & 72h On-Chain Registry Hold", () => {
   const HOLD_PERIOD = 72 * 60 * 60; // 72 hours (259,200 seconds)
@@ -87,7 +87,7 @@ describe("MVP-SEC-04: Option A Admin Pause & 72h On-Chain Registry Hold", () => 
     await token.waitForDeployment();
     await token.mint(donor.address, ethers.parseEther("10000"));
 
-    // 4. Deploy DonationV3 owned directly by the Option A hardware-wallet adminKey
+    // 4. Deploy DonationV3 owned by the 72h timelock, with adminKey as pauser
     const tokenAddr = await token.getAddress();
     const initialConfig = {
       enabled: true,
@@ -101,6 +101,7 @@ describe("MVP-SEC-04: Option A Admin Pause & 72h On-Chain Registry Hold", () => 
     const DonationV3 = await ethers.getContractFactory("DonationV3");
     donation = await DonationV3.deploy(
       treasury.address,
+      await timelock.getAddress(),
       adminKey.address,
       await registry.getAddress(),
       [tokenAddr, ethers.ZeroAddress],
@@ -116,10 +117,33 @@ describe("MVP-SEC-04: Option A Admin Pause & 72h On-Chain Registry Hold", () => 
   });
 
   describe("Option A Ownership & Role Topology", () => {
-    it("Should assign DonationV3 owner directly to the hardware-wallet admin key", async () => {
-      expect(await donation.owner()).to.equal(adminKey.address);
-      expect(await donation.owner()).to.not.equal(deployer.address);
-      expect(await donation.owner()).to.not.equal(await timelock.getAddress());
+    it("Should make the 72h timelock the DonationV3 owner and the admin key only its pauser", async () => {
+      expect(await donation.owner()).to.equal(await timelock.getAddress());
+      expect(await donation.pauser()).to.equal(adminKey.address);
+    });
+
+    it("Should delay fee, treasury, cap and pauser changes by 72h (F6)", async () => {
+      const donationAddr = await donation.getAddress();
+      const calls = [
+        ["updatePlatformFeeRate", [500n]],
+        ["updateTreasury", [nonOwner.address]],
+        ["setTokenConfig", [await token.getAddress(), true, 1n, 1n, 1n]],
+        ["setPauser", [nonOwner.address]],
+      ];
+      for (const [fn, args] of calls) {
+        await expect(donation.connect(adminKey)[fn](...args))
+          .to.be.revertedWithCustomError(donation, "OwnableUnauthorizedAccount");
+      }
+
+      const data = donation.interface.encodeFunctionData("updatePlatformFeeRate", [100n]);
+      const salt = ethers.id("fee-change");
+      const op = [donationAddr, 0, data, ethers.ZeroHash, salt];
+      await timelock.connect(adminKey).schedule(...op, HOLD_PERIOD);
+      await expect(timelock.connect(adminKey).execute(...op))
+        .to.be.revertedWithCustomError(timelock, "TimelockUnexpectedOperationState");
+      await time.increase(HOLD_PERIOD);
+      await timelock.connect(adminKey).execute(...op);
+      expect(await donation.platformFeeRate()).to.equal(100n);
     });
 
     it("Should keep CharityRegistry owned by the 72h TimelockController", async () => {
@@ -217,24 +241,24 @@ describe("MVP-SEC-04: Option A Admin Pause & 72h On-Chain Registry Hold", () => 
       ).to.emit(donation, "DonationProcessed");
     });
 
-    it("Should reject pause and unpause from non-owners (including deployer)", async () => {
+    it("Should reject pause and unpause from anyone but the pauser (including deployer)", async () => {
       await expect(
         donation.connect(nonOwner).pause(),
-      ).to.be.revertedWithCustomError(donation, "OwnableUnauthorizedAccount");
+      ).to.be.revertedWithCustomError(donation, "NotPauser");
 
       await expect(
         donation.connect(deployer).pause(),
-      ).to.be.revertedWithCustomError(donation, "OwnableUnauthorizedAccount");
+      ).to.be.revertedWithCustomError(donation, "NotPauser");
 
       await donation.connect(adminKey).pause();
 
       await expect(
         donation.connect(nonOwner).unpause(),
-      ).to.be.revertedWithCustomError(donation, "OwnableUnauthorizedAccount");
+      ).to.be.revertedWithCustomError(donation, "NotPauser");
 
       await expect(
         donation.connect(deployer).unpause(),
-      ).to.be.revertedWithCustomError(donation, "OwnableUnauthorizedAccount");
+      ).to.be.revertedWithCustomError(donation, "NotPauser");
     });
   });
 

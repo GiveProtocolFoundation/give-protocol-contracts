@@ -26,7 +26,7 @@ const AVALANCHE_FUJI_CHAIN_ID = 43113;
  * from a completed V2 deployment record.
  * Note: CharityRegistry was deployed with `roles.deployer` as initialOwner
  * before ownership was transferred to the 72h timelock; DonationV3 was
- * deployed with `roles.admin` as owner.
+ * deployed with the timelock as owner and `roles.admin` as pauser.
  * @param {object} record
  * @returns {Array<{name: string, address: string, contract: string, constructorArguments: Array}>}
  */
@@ -78,6 +78,7 @@ function buildV2VerifyTargets(record) {
       contract: "contracts/DonationV3.sol:DonationV3",
       constructorArguments: [
         record.roles.treasury,
+        timelockAddr,
         record.roles.admin,
         registry.address,
         tokenCfg.tokens,

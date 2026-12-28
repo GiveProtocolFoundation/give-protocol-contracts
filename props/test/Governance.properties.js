@@ -41,6 +41,8 @@ function argsArb(fragment) {
   );
 }
 
+const PAUSER = "0x000000000000000000000000000000000000dEaD"; // not one of the test signers
+
 function opcodesPresent(code) {
   const bytes = ethers.getBytes(code);
   const found = new Set();
@@ -64,7 +66,7 @@ describe("GIV-1045 · Governance: owner-only surface under the 72h timelock", fu
     // fresh V2 pair owned by the timelock
     registry = await (await ethers.getContractFactory("CharityRegistry")).deploy(tlAddr);
     const c = H.initialModel(fx).tok.T18;
-    donation = await (await ethers.getContractFactory("DonationV3")).deploy(fx.treasuries[0].address, tlAddr, await registry.getAddress(), [fx.addr.T18], [
+    donation = await (await ethers.getContractFactory("DonationV3")).deploy(fx.treasuries[0].address, tlAddr, PAUSER, await registry.getAddress(), [fx.addr.T18], [
       { enabled: true, perTxCap: c.perTxCap, dailyCap: c.dailyCap, dailyWindowStart: 0n, dailyVolume: 0n, minDonation: c.minDonation },
     ]);
   });
@@ -81,7 +83,8 @@ describe("GIV-1045 · Governance: owner-only surface under the 72h timelock", fu
           fc.asyncProperty(fc.integer({ min: 0, max: signers.length - 1 }), argsArb(frag), async (si, args) => {
             const res = await H.send(c, signers[si], frag.format("sighash"), args);
             expect(res.ok, `${frag.format("sighash")} by ${signers[si].address}`).to.equal(false);
-            expect(res.reason).to.equal(`OwnableUnauthorizedAccount(${signers[si].address})`);
+            const err = ["pause", "unpause"].includes(frag.name) ? "NotPauser" : "OwnableUnauthorizedAccount";
+            expect(res.reason).to.equal(`${err}(${signers[si].address})`);
           }),
           { numRuns: Math.max(10, Math.floor(env.runs / 10)), seed: env.seed },
         );

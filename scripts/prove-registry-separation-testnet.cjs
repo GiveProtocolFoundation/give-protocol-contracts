@@ -203,7 +203,8 @@ async function main() {
     const DonationV3 = await ethers.getContractFactory("DonationV3");
     const donation = await DonationV3.deploy(
       treasuryAddress,
-      deployer.address, // Option A admin key owns DonationV3 directly (MVP-SEC-04)
+      deployer.address, // owner: the deployer, for this throwaway proof only
+      deployer.address, // pauser
       registryAddr,
       tokenList,
       tokenConfigs,

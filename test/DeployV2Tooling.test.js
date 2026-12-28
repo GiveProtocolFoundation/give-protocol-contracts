@@ -328,19 +328,20 @@ describe("V2 testnet deploy, verify, and check tooling [MVP-DON-02]", () => {
 
       const donationTarget = targets.find((t) => t.name === "DonationV3");
       expect(donationTarget.constructorArguments[0]).to.equal(roles.treasury);
-      expect(donationTarget.constructorArguments[1]).to.equal(roles.deployer);
-      expect(donationTarget.constructorArguments[2]).to.equal(fakeRecord.contracts.CharityRegistry.address);
-      expect(donationTarget.constructorArguments[3]).to.deep.equal([
+      expect(donationTarget.constructorArguments[1]).to.equal(fakeRecord.timelocks.fundHolding72h);
+      expect(donationTarget.constructorArguments[2]).to.equal(roles.deployer);
+      expect(donationTarget.constructorArguments[3]).to.equal(fakeRecord.contracts.CharityRegistry.address);
+      expect(donationTarget.constructorArguments[4]).to.deep.equal([
         fakeRecord.contracts.MockERC20.address,
         fakeRecord.contracts.MockERC20Decimals.address,
         ethers.ZeroAddress,
       ]);
     });
 
-    it("verify-universal.cjs uses recorded admin rather than timelock for DonationV3 owner", () => {
+    it("verify-universal.cjs uses the timelock as DonationV3 owner and the recorded admin as pauser", () => {
       const source = fs.readFileSync(path.join(REPO_ROOT, "scripts", "verify-universal.cjs"), "utf8");
       expect(source).to.include("deployment.admin ||");
-      expect(source).to.include("DonationV3: [treasury, admin, registry, stage1.tokens, stage1.configs]");
+      expect(source).to.include("DonationV3: [treasury, timelock72h, admin, registry, stage1.tokens, stage1.configs]");
     });
   });
 

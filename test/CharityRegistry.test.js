@@ -112,5 +112,10 @@ describe("CharityRegistry", () => {
       await registry.transferOwnership(nonOwner.address);
       expect(await registry.owner()).to.equal(nonOwner.address);
     });
+
+    it("Should refuse renounceOwnership, even from the owner (O1)", async () => {
+      await expect(registry.renounceOwnership()).to.be.revertedWithCustomError(registry, "RenounceDisabled");
+      expect(await registry.owner()).to.not.equal(ethers.ZeroAddress);
+    });
   });
 });
