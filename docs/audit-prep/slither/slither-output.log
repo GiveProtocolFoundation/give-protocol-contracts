@@ -60,4 +60,4 @@ DurationDonation.__gap (contracts/DurationDonation.sol#82) is never used in Dura
 PortfolioFunds.__gap (contracts/PortfolioFunds.sol#65) is never used in PortfolioFunds (contracts/PortfolioFunds.sol#29-478)
 VolunteerVerification.__gap (contracts/VolunteerVerification.sol#56) is never used in VolunteerVerification (contracts/VolunteerVerification.sol#23-257)
 Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unused-state-variable
-. analyzed (46 contracts with 99 detectors), 19 result(s) found
+. analyzed (47 contracts with 99 detectors), 19 result(s) found
