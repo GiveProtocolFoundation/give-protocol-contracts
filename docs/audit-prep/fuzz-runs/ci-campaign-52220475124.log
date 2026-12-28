@@ -1,0 +1,181 @@
+# Result lines of every campaign job in Actions run 52220475124 (extracted from the job logs)
+
+== campaign (0x2a) · job 161485008440
+forge Version: 1.10.1
+Commit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378
+Commit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378
+Commit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378
+Commit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378
+forge Version: 1.10.1
+Commit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378
+ "commit": "5624ae1d9f98714ad0055a3ffbffd3aec1488711",
+ "seed": "0x2a",
+ "invariant_runs": 5000,
+ "invariant_depth": 256,
+ "fuzz_runs": 20000,
+[PASS] testFuzz_P2_feeOnlyViaTimelock(uint256,uint256) (runs: 20000, μ: 153896, ~: 158234)
+[PASS] testFuzz_P6_nonOwnerCannotConfigure(address,uint8,address,uint256,uint256,uint256,bool) (runs: 20000, μ: 40013, ~: 39649)
+[PASS] test_F6_adminKeyOnlyPausesInstantly() (gas: 133278)
+[PASS] test_O1_renounceDisabled() (gas: 63101)
+[PASS] test_noUpgradeSurface() (gas: 3001668)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 3.86s (3.86s CPU time)
+[PASS] testFuzz_P8a_reentrantToken(uint256,uint8) (runs: 20000, μ: 1764128, ~: 1760074)
+[PASS] testFuzz_P8b_reentrantNativeReceiver(uint256) (runs: 20000, μ: 1063466, ~: 1074068)
+[PASS] testFuzz_P8c_feeOnTransfer_accepted_overstates(uint256,uint256) (runs: 20000, μ: 1287692, ~: 1287895)
+[PASS] testFuzz_P8d_returnsFalse_reverts(uint256) (runs: 20000, μ: 798662, ~: 802484)
+[PASS] testFuzz_P8e_noReturnValue_accepted(uint256,uint256) (runs: 20000, μ: 937974, ~: 938088)
+[PASS] testFuzz_P8f_rejectingReceivers(uint256) (runs: 20000, μ: 888775, ~: 888775)
+[PASS] testFuzz_noDirectNative(uint256) (runs: 20000, μ: 38452, ~: 38452)
+[PASS] test_F2_reconfigKeepsDailyVolume() (gas: 960561)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 17.39s (29.48s CPU time)
+[PASS] invariant_R1_to_R5() (runs: 5000, calls: 1280000, reverts: 0)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 153.67s (153.67s CPU time)
+[PASS]
+[PASS] invariant_MODEL_exact_outcomes
+[PASS] invariant_P1_conservation_and_zero_residual
+[PASS] invariant_P2_fee_rate
+[PASS] invariant_P3_deny_by_default
+[PASS] invariant_P4_caps_and_minimum
+[PASS] invariant_P5_registered_active_charity_only
+[PASS] invariant_P6_pause_and_owner_only
+[PASS] invariant_P7_causeId
+[PASS] invariant_all_labels_clean
+ DonationV3Invariants invariants (runs: 5000, calls: 1280000, reverts: 0)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 420.29s (420.28s CPU time)
+Ran 4 test suites in 420.29s (595.21s CPU time): 15 tests passed, 0 failed, 0 skipped (15 total tests)
+[36;1m  grep -E '^\[(PASS|FAIL)|invariants \(runs|Suite result|tests passed' campaign-out/campaign.log || true[0m
+
+== campaign (0x4749562d31303435) · job 161485008471
+forge Version: 1.10.1
+Commit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378
+Commit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378
+Commit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378
+Commit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378
+forge Version: 1.10.1
+Commit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378
+ "commit": "5624ae1d9f98714ad0055a3ffbffd3aec1488711",
+ "seed": "0x4749562d31303435",
+ "invariant_runs": 5000,
+ "invariant_depth": 256,
+ "fuzz_runs": 20000,
+[PASS] testFuzz_P2_feeOnlyViaTimelock(uint256,uint256) (runs: 20000, μ: 153951, ~: 158234)
+[PASS] testFuzz_P6_nonOwnerCannotConfigure(address,uint8,address,uint256,uint256,uint256,bool) (runs: 20000, μ: 40011, ~: 39649)
+[PASS] test_F6_adminKeyOnlyPausesInstantly() (gas: 133278)
+[PASS] test_O1_renounceDisabled() (gas: 63101)
+[PASS] test_noUpgradeSurface() (gas: 3001668)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 3.13s (3.13s CPU time)
+[PASS] testFuzz_P8a_reentrantToken(uint256,uint8) (runs: 20000, μ: 1763872, ~: 1760074)
+[PASS] testFuzz_P8b_reentrantNativeReceiver(uint256) (runs: 20000, μ: 1063583, ~: 1074068)
+[PASS] testFuzz_P8c_feeOnTransfer_accepted_overstates(uint256,uint256) (runs: 20000, μ: 1287715, ~: 1287883)
+[PASS] testFuzz_P8d_returnsFalse_reverts(uint256) (runs: 20000, μ: 798711, ~: 802484)
+[PASS] testFuzz_P8e_noReturnValue_accepted(uint256,uint256) (runs: 20000, μ: 937994, ~: 938076)
+[PASS] testFuzz_P8f_rejectingReceivers(uint256) (runs: 20000, μ: 888775, ~: 888775)
+[PASS] testFuzz_noDirectNative(uint256) (runs: 20000, μ: 38452, ~: 38452)
+[PASS] test_F2_reconfigKeepsDailyVolume() (gas: 960561)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 11.92s (20.63s CPU time)
+[PASS] invariant_R1_to_R5() (runs: 5000, calls: 1280000, reverts: 0)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 109.53s (109.53s CPU time)
+[PASS]
+[PASS] invariant_MODEL_exact_outcomes
+[PASS] invariant_P1_conservation_and_zero_residual
+[PASS] invariant_P2_fee_rate
+[PASS] invariant_P3_deny_by_default
+[PASS] invariant_P4_caps_and_minimum
+[PASS] invariant_P5_registered_active_charity_only
+[PASS] invariant_P6_pause_and_owner_only
+[PASS] invariant_P7_causeId
+[PASS] invariant_all_labels_clean
+ DonationV3Invariants invariants (runs: 5000, calls: 1280000, reverts: 0)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 308.62s (308.61s CPU time)
+Ran 4 test suites in 308.62s (433.19s CPU time): 15 tests passed, 0 failed, 0 skipped (15 total tests)
+[36;1m  grep -E '^\[(PASS|FAIL)|invariants \(runs|Suite result|tests passed' campaign-out/campaign.log || true[0m
+
+== campaign (0x1) · job 161485008511
+forge Version: 1.10.1
+Commit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378
+Commit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378
+Commit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378
+Commit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378
+forge Version: 1.10.1
+Commit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378
+ "commit": "5624ae1d9f98714ad0055a3ffbffd3aec1488711",
+ "seed": "0x1",
+ "invariant_runs": 5000,
+ "invariant_depth": 256,
+ "fuzz_runs": 20000,
+[PASS] testFuzz_P2_feeOnlyViaTimelock(uint256,uint256) (runs: 20000, μ: 153875, ~: 158234)
+[PASS] testFuzz_P6_nonOwnerCannotConfigure(address,uint8,address,uint256,uint256,uint256,bool) (runs: 20000, μ: 40024, ~: 39649)
+[PASS] test_F6_adminKeyOnlyPausesInstantly() (gas: 133278)
+[PASS] test_O1_renounceDisabled() (gas: 63101)
+[PASS] test_noUpgradeSurface() (gas: 3001668)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 2.64s (2.64s CPU time)
+[PASS] testFuzz_P8a_reentrantToken(uint256,uint8) (runs: 20000, μ: 1764167, ~: 1760074)
+[PASS] testFuzz_P8b_reentrantNativeReceiver(uint256) (runs: 20000, μ: 1063373, ~: 1074068)
+[PASS] testFuzz_P8c_feeOnTransfer_accepted_overstates(uint256,uint256) (runs: 20000, μ: 1287704, ~: 1287895)
+[PASS] testFuzz_P8d_returnsFalse_reverts(uint256) (runs: 20000, μ: 798628, ~: 802484)
+[PASS] testFuzz_P8e_noReturnValue_accepted(uint256,uint256) (runs: 20000, μ: 937984, ~: 938088)
+[PASS] testFuzz_P8f_rejectingReceivers(uint256) (runs: 20000, μ: 888775, ~: 888775)
+[PASS] testFuzz_noDirectNative(uint256) (runs: 20000, μ: 38452, ~: 38452)
+[PASS] test_F2_reconfigKeepsDailyVolume() (gas: 960561)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 11.66s (19.75s CPU time)
+[PASS] invariant_R1_to_R5() (runs: 5000, calls: 1280000, reverts: 0)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 111.58s (111.57s CPU time)
+[PASS]
+[PASS] invariant_MODEL_exact_outcomes
+[PASS] invariant_P1_conservation_and_zero_residual
+[PASS] invariant_P2_fee_rate
+[PASS] invariant_P3_deny_by_default
+[PASS] invariant_P4_caps_and_minimum
+[PASS] invariant_P5_registered_active_charity_only
+[PASS] invariant_P6_pause_and_owner_only
+[PASS] invariant_P7_causeId
+[PASS] invariant_all_labels_clean
+ DonationV3Invariants invariants (runs: 5000, calls: 1280000, reverts: 0)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 312.87s (312.86s CPU time)
+Ran 4 test suites in 312.87s (438.73s CPU time): 15 tests passed, 0 failed, 0 skipped (15 total tests)
+[36;1m  grep -E '^\[(PASS|FAIL)|invariants \(runs|Suite result|tests passed' campaign-out/campaign.log || true[0m
+
+== campaign (0xdecafbad) · job 161485008528
+forge Version: 1.10.1
+Commit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378
+Commit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378
+Commit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378
+Commit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378
+forge Version: 1.10.1
+Commit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378
+ "commit": "5624ae1d9f98714ad0055a3ffbffd3aec1488711",
+ "seed": "0xdecafbad",
+ "invariant_runs": 5000,
+ "invariant_depth": 256,
+ "fuzz_runs": 20000,
+[PASS] testFuzz_P2_feeOnlyViaTimelock(uint256,uint256) (runs: 20000, μ: 153869, ~: 158234)
+[PASS] testFuzz_P6_nonOwnerCannotConfigure(address,uint8,address,uint256,uint256,uint256,bool) (runs: 20000, μ: 40017, ~: 39649)
+[PASS] test_F6_adminKeyOnlyPausesInstantly() (gas: 133278)
+[PASS] test_O1_renounceDisabled() (gas: 63101)
+[PASS] test_noUpgradeSurface() (gas: 3001668)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 4.27s (4.27s CPU time)
+[PASS] testFuzz_P8a_reentrantToken(uint256,uint8) (runs: 20000, μ: 1763740, ~: 1760074)
+[PASS] testFuzz_P8b_reentrantNativeReceiver(uint256) (runs: 20000, μ: 1063507, ~: 1074068)
+[PASS] testFuzz_P8c_feeOnTransfer_accepted_overstates(uint256,uint256) (runs: 20000, μ: 1287720, ~: 1287895)
+[PASS] testFuzz_P8d_returnsFalse_reverts(uint256) (runs: 20000, μ: 798671, ~: 802484)
+[PASS] testFuzz_P8e_noReturnValue_accepted(uint256,uint256) (runs: 20000, μ: 938001, ~: 938088)
+[PASS] testFuzz_P8f_rejectingReceivers(uint256) (runs: 20000, μ: 888775, ~: 888775)
+[PASS] testFuzz_noDirectNative(uint256) (runs: 20000, μ: 38452, ~: 38452)
+[PASS] test_F2_reconfigKeepsDailyVolume() (gas: 960561)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 17.96s (29.80s CPU time)
+[PASS] invariant_R1_to_R5() (runs: 5000, calls: 1280000, reverts: 0)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 183.24s (183.24s CPU time)
+[PASS]
+[PASS] invariant_MODEL_exact_outcomes
+[PASS] invariant_P1_conservation_and_zero_residual
+[PASS] invariant_P2_fee_rate
+[PASS] invariant_P3_deny_by_default
+[PASS] invariant_P4_caps_and_minimum
+[PASS] invariant_P5_registered_active_charity_only
+[PASS] invariant_P6_pause_and_owner_only
+[PASS] invariant_P7_causeId
+[PASS] invariant_all_labels_clean
+ DonationV3Invariants invariants (runs: 5000, calls: 1280000, reverts: 0)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 477.88s (477.88s CPU time)
+Ran 4 test suites in 477.89s (683.36s CPU time): 15 tests passed, 0 failed, 0 skipped (15 total tests)
+[36;1m  grep -E '^\[(PASS|FAIL)|invariants \(runs|Suite result|tests passed' campaign-out/campaign.log || true[0m

@@ -1,6 +1,6 @@
 # GIV-1045 · V2 fuzz / invariant report (ac-2)
 
-> **Status: second campaign running.** The long campaign passed on the original contracts and is running on the fixed ones (§4), and every finding is fixed or accepted by the owner (§6).
+> **Status: complete.** The long campaign passed on the original contracts and again on the fixed ones (§4), and every finding is fixed or accepted by the owner (§6).
 >
 > Rodrigo decided the findings on 2026-12-28: **fix F2, F6 and O1; accept the rest** (F1, F3, F4, F5, O2 to O5, S1, S2). The fixes change `DonationV3.sol` and `CharityRegistry.sol`, so the six testnet deployments in `deployments/v2/` are the previous version and need redeploying.
 
@@ -61,7 +61,7 @@ Workflow: `.github/workflows/v2-fuzz-campaign.yml`, profile `campaign`, one job 
 | Run | Commit | forge | Runs × depth | Fuzz runs | Seeds | Result |
 |---|---|---|---|---|---|---|
 | [52219757193](https://github.com/GiveProtocolFoundation/give-protocol-contracts/actions/runs/52219757193) | `5c973ea` (original contracts) | 1.10.1 | 5,000 × 256 | 20,000 | `0x4749562d31303435`, `0x1`, `0x2a`, `0xdecafbad` | **PASS**, 12/12 tests on every seed |
-| [52220475124](https://github.com/GiveProtocolFoundation/give-protocol-contracts/actions/runs/52220475124) | `5624ae1` (fixed contracts) | 1.10.1 | 5,000 × 256 | 20,000 | same four | _running_ |
+| [52220475124](https://github.com/GiveProtocolFoundation/give-protocol-contracts/actions/runs/52220475124) | `5624ae1` (fixed contracts) | 1.10.1 | 5,000 × 256 | 20,000 | same four | **PASS**, 15/15 tests on every seed |
 
 GitHub deletes the uploaded artifacts after 90 days, so the result lines of every job are kept in `fuzz-runs/ci-campaign-52219757193.log` and `fuzz-runs/ci-campaign-52220475124.log`.
 
