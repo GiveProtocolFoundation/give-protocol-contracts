@@ -4,6 +4,8 @@
 **Code analysed:** `origin/main` @ `fdc7fe1` (no contract changes in this PR).
 **Date:** 2026-12-05.
 
+> **Re-run 2026-12-28** on `main` @ `5c973ea` with the same pinned versions: same result (default pass 19 in the repository, 0 in V2 files; second pass 22, with the same 2 in V2 files). The three V2 contracts are unchanged since `fdc7fe1`.
+
 ## Tooling
 
 | Item | Version |
