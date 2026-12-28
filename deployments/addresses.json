@@ -916,9 +916,9 @@
       "network": "avalancheFuji",
       "chainId": 43113,
       "status": "complete",
-      "gitCommit": "6a7d5bb5abed9aaedde6363caf40cdd9549b51ff",
-      "startedAt": "2026-12-26T14:20:10.506Z",
-      "completedAt": "2026-12-26T14:20:52.876Z",
+      "gitCommit": "d21f81e0b174d0de1898a20600053fdd8d193d49",
+      "startedAt": "2026-12-28T20:42:57.862Z",
+      "completedAt": "2026-12-28T20:43:40.248Z",
       "roles": {
         "deployer": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
         "admin": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
@@ -930,24 +930,24 @@
       },
       "contracts": {
         "MockERC20": {
-          "address": "0x0A8e1c42837b7FE08b01979838D64f76833d1E8B",
+          "address": "0xc74bF780F52B93F05b63888C51D42aE7ECcD2513",
           "name": "Give Test Token",
           "symbol": "GIVE",
           "decimals": 18,
-          "deployTxHash": "0x7a3bf3e56f13aa44788a6627863e4f3a9f1c822d328b65eaaad6aa069737fb72",
-          "deployBlockNumber": 63320084,
+          "deployTxHash": "0xfc6c6e4a59860d494e6c01d4cd692db2019f36b937d23defb45a7da3b358a9bb",
+          "deployBlockNumber": 63467558,
           "constructorArgs": [
             "Give Test Token",
             "GIVE"
           ]
         },
         "MockERC20Decimals": {
-          "address": "0x9de2F899BCF2C8292075E7113A7AE26Fbf8Ba308",
+          "address": "0x0c8dF41132ca3966dF9BBEe95De619c8128995B8",
           "name": "Give Test USD",
           "symbol": "tUSDC",
           "decimals": 6,
-          "deployTxHash": "0xf83f4887a2153ad4d582f2c1616b850ff39f339c078f9c952f7cfafd08d6f75c",
-          "deployBlockNumber": 63320090,
+          "deployTxHash": "0x8674314b03008d1f8f6b571085a2bc4932102125252985994d69d39b05a53cbe",
+          "deployBlockNumber": 63467560,
           "constructorArgs": [
             "Give Test USD",
             "tUSDC",
@@ -955,29 +955,30 @@
           ]
         },
         "CharityRegistry": {
-          "address": "0xE844c9b94D40c6221eAf5909c71fB403c1983EE6",
+          "address": "0x586Bf64467f7838505c08c84056852dF5B5b1AfF",
           "initialOwner": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
-          "ownerAfterHandoff": "0x2eC4026ef6C15055c894f1f39f9aE1BB7f566039",
-          "deployTxHash": "0x2b5b04804f25bd70ae8c146b05f06f6de4b50d6495a67c01c534c9d49759e7a1",
-          "deployBlockNumber": 63320096,
+          "ownerAfterHandoff": "0x630B15d432a7cee9a157b8E99970b32F32fCcC7C",
+          "deployTxHash": "0xa532b18b9851da9445f554c296f136658a5f7f2eac67c60fb76aee137d8381af",
+          "deployBlockNumber": 63467565,
           "constructorArgs": [
             "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A"
           ]
         },
         "DonationV3": {
-          "address": "0x2903bbb2e447De049ab7ad7d2979a87cc13C9407",
-          "deployTxHash": "0x0ace8a83d410cb3f57eb6df440a7ce7fa48b958c867d719de32fa2fb92830e0f",
-          "deployBlockNumber": 63320110,
-          "owner": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
+          "address": "0x309bAe01F7a3937150FBf13b2fc23D13701D2dc7",
+          "deployTxHash": "0xaa3f2c38a5eac451a564e071ca20e725359580c3a5f268a8816085b847a406e3",
+          "deployBlockNumber": 63467576,
+          "owner": "0x630B15d432a7cee9a157b8E99970b32F32fCcC7C",
+          "pauser": "0xA9479C840634E50e20dFa6C5A0Fb43EBF5a15D8A",
           "treasury": "0x1194468fB3685387ddB4f326ABF34d757fb49B85",
-          "charityRegistry": "0xE844c9b94D40c6221eAf5909c71fB403c1983EE6"
+          "charityRegistry": "0x586Bf64467f7838505c08c84056852dF5B5b1AfF"
         }
       },
       "timelocks": {
-        "fundHolding72h": "0x2eC4026ef6C15055c894f1f39f9aE1BB7f566039",
+        "fundHolding72h": "0x630B15d432a7cee9a157b8E99970b32F32fCcC7C",
         "fundHolding72hDelay": 259200,
-        "fundHolding72hDeployTxHash": "0x4ffc1b2e0123d33ce722f776a2713644dc690436baf5c5a64b03f1a4c6dc7950",
-        "fundHolding72hDeployBlockNumber": 63320092,
+        "fundHolding72hDeployTxHash": "0x2383c9e29c96c1db5e1812cdd6867ee8d720000238464bbb3688e5bc0cd6b2b6",
+        "fundHolding72hDeployBlockNumber": 63467563,
         "fundHolding72hConstructorArgs": [
           259200,
           [
@@ -997,33 +998,33 @@
         "B": {
           "address": "0x6178957f5DB24d144363e01501f46Dd425149B27",
           "targetState": "unregistered",
-          "scheduledOpId": "0xa97f0931da16bec40571c3203549c133ca8a4f6bede6113b7c78910031abeea7",
-          "scheduleTxHash": "0x9adabda03ea799b8a0bc51c824f4092d5cf1d5de631c6f2d89e1e98df36c1274",
-          "scheduleBlockNumber": 63323409,
-          "salt": "0xa51052ca678f7d91c982ce9085aee627011ed59a81826b259023bd700ff90db0",
-          "earliestExecutionTime": "2026-12-29T15:37:01.000Z"
+          "scheduledOpId": "0x0895a910bafa2bd6f42610d08b7b721360f1fd89614d3aa94798c498c241e3c8",
+          "scheduleTxHash": "0x21bfecd9ec51ff98d86f78cecfd76f5a71e713f3ab2f1878c61c9e38510a82d1",
+          "scheduleBlockNumber": 63468007,
+          "salt": "0x22e0d5d9d6e8f8323273dba952bfe202cb140e462abfde73df79edebcc972550",
+          "earliestExecutionTime": "2026-12-31T20:51:07.000Z"
         },
         "C": {
           "address": "0x05FbdD8c493886F176045a2Ee4350ac8D3E53f17",
           "targetState": "inactive"
         },
-        "registerTxHash": "0x3a1003766c53cd97cbe39cd4f3b47b98737d5fca00d172100c6f528170b253ca",
-        "registerBlockNumber": 63320102,
-        "deactivateCharityCTxHash": "0x1ae9148aeb8d8da4c0ee405dc1204bc7252aca1fd17941dd1361b03b0dd585fa",
-        "deactivateCharityCBlockNumber": 63320105,
-        "transferOwnershipTxHash": "0xd05b448540c6b86c44246aae44d123f8e7bd29c608d5cc487271dbea303e7c4a",
-        "transferOwnershipBlockNumber": 63320108
+        "registerTxHash": "0xe7a000625c9f4a709960d46c530f425f158d816550f07fcda9e745020f289f8e",
+        "registerBlockNumber": 63467570,
+        "deactivateCharityCTxHash": "0x1883712075adecd0cbb5bc85e3efbc26ab45e57ae2f1af5c5c47c65162449880",
+        "deactivateCharityCBlockNumber": 63467571,
+        "transferOwnershipTxHash": "0xd82b2ae401d1c98b4f41e2906b10b00a91a24183362369486ca732d2464f38d7",
+        "transferOwnershipBlockNumber": 63467572
       },
       "mintTxs": {
         "MockERC20": {
-          "txHash": "0x3a1e557ee4afdf0c2660952decec5333bd71b725b93cf7fdfc52874880a0337f",
-          "blockNumber": 63320112,
+          "txHash": "0xe6f98fbedb6a103f4912efe5175f131c7a4355eb04e97f94882d754faa73d0a1",
+          "blockNumber": 63467582,
           "to": "0x7f68F83fF32294d0DD5ec2219B687ea54aC3a048",
           "amountWei": "100000000000000000000000"
         },
         "MockERC20Decimals": {
-          "txHash": "0xfbafe85fe341ffb2996c304865c9cd5d188b08e84c0035c46e6392e64a94d8b2",
-          "blockNumber": 63320115,
+          "txHash": "0x5fb566fc7134f6fc1d74f44ad1854bf610cd83987e7b114a6642f602035e22b5",
+          "blockNumber": 63467584,
           "to": "0x7f68F83fF32294d0DD5ec2219B687ea54aC3a048",
           "amountWei": "100000000000"
         }
@@ -1032,7 +1033,7 @@
         {
           "key": "MOCK18",
           "label": "18-decimal mock (GIVE)",
-          "token": "0x0A8e1c42837b7FE08b01979838D64f76833d1E8B",
+          "token": "0xc74bF780F52B93F05b63888C51D42aE7ECcD2513",
           "decimals": 18,
           "enabled": true,
           "perTxCapWei": "500000000000000000000",
@@ -1042,7 +1043,7 @@
         {
           "key": "MOCK6",
           "label": "6-decimal mock (tUSDC)",
-          "token": "0x9de2F899BCF2C8292075E7113A7AE26Fbf8Ba308",
+          "token": "0x0c8dF41132ca3966dF9BBEe95De619c8128995B8",
           "decimals": 6,
           "enabled": true,
           "perTxCapWei": "500000000",
@@ -1065,17 +1066,17 @@
           "mock18Deploy": "622500",
           "mock6Deploy": "630393",
           "timelockDeploy": "1641968",
-          "registryDeploy": "466395",
+          "registryDeploy": "469655",
           "registerCharities": "73580",
           "deactivateCharityC": "30969",
           "transferRegistryOwnership": "28653",
-          "donationV3Deploy": "2678669",
+          "donationV3Deploy": "2762944",
           "mintMock18": "70720",
           "mintMock6": "70672"
         },
-        "total": "6314519"
+        "total": "6402054"
       },
-      "updatedAt": "2026-12-26T15:37:05.269Z"
+      "updatedAt": "2026-12-28T20:43:34.495Z"
     }
   },
   "arbitrumSepolia": {
